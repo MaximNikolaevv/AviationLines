@@ -7,6 +7,7 @@ import Logout from "./components/Logout/logout";
 import { useState } from "react";
 import { UserContext } from "./context/context";
 import Verify from "./components/Verification/verification.tsx";
+import BrowseFlights from "./components/BrowseFlights/BrowseFlights.tsx";
 
 function App() {
   const [isLogged, setIsLogged] = useState<boolean>(false);
@@ -23,6 +24,7 @@ function App() {
             <Route path="/login" element={<Login />}></Route>
             <Route path="/logout" element={<Logout />}></Route>
             <Route path="/verify" element={<Verify />}></Route>
+            <Route path="/BrowseFlights" element={<BrowseFlights />}></Route>
           </Routes>
         </main>
       </div>
