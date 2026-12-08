@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import useLogin from "./UseLoginHook.tsx";
 
 export default function Login() {
-  const { login, loading} = useLogin();
+  const { login, loading } = useLogin();
   const navigate = useNavigate();
 
   const onSubmit = async (e: {
@@ -27,10 +27,7 @@ export default function Login() {
     if (result) {
       sessionStorage.setItem("verificationEmail", values.email as string); // Запазва имейла, а не тайния код, за стъпката за потвърждение.
       navigate("/verify");
-    }  
-
-    
-    
+    }
   };
 
   return (

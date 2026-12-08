@@ -4,7 +4,10 @@ import { Router } from "express";
 import AuthService from "../service/AuthService.js";
 import { createToken } from "../JWT/JsWebToken.js";
 import { transporter } from "../Verify-account/nodemailer.js";
-import { saveVerificationCode, verifyCode,} from "../Verify-account/verificationCodes.js"; // Използва общото съхранение на кодове в backend-а.
+import {
+  saveVerificationCode,
+  verifyCode,
+} from "../Verify-account/verificationCodes.js"; // Използва общото съхранение на кодове в backend-а.
 
 const AuthControllers = Router();
 
