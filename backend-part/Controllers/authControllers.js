@@ -165,6 +165,14 @@ AuthControllers.post("/resend-code", async (req, res) => {
   }
 });
 
+AuthControllers.get("/me", (req, res) => {
+  if (!req.user) {
+    return res.sendStatus(401);
+  }
+
+  return res.json({ email: req.user.email });
+});
+
 AuthControllers.post("/logout", (_req, res) => {
   res.clearCookie("auth");
   return res.sendStatus(204);

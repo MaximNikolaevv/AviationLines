@@ -10,7 +10,7 @@ export default function authMiddlewares(req, res, next) {
   }
 
   try {
-    jwt.verify(token, SECRET);
+    req.user = jwt.verify(token, SECRET);
     next();
   } catch (error) {
     console.log(error.message);
