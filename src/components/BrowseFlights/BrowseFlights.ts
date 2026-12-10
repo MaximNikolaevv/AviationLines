@@ -35,4 +35,8 @@ export type FlightOffer = {
     }>;
   };
   [key: string]: unknown;
+<<<<<<< Updated upstream
 };
+=======
+}
+>>>>>>> Stashed changes

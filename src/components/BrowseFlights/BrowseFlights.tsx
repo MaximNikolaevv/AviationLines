@@ -15,7 +15,11 @@ export default function BrowseFlights() {
   const [maxPrice, setMaxPrice] = useState("");
   const [currency, setCurrency] = useState("EUR");
 
+<<<<<<< Updated upstream
   const { offers, isSample, loading, error, searchFlights } = useFlights();
+=======
+  const { offers, loading, error, searchFlights } = useFlights();
+>>>>>>> Stashed changes
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -214,6 +218,7 @@ export default function BrowseFlights() {
       <section aria-live="polite">
         {offers.length > 0 && (
           <>
+<<<<<<< Updated upstream
             <h2>{isSample ? "Sample flights" : "Flight offers"}</h2>
             <div className="bf-results">
               {offers.map((offer, index) => {
@@ -242,6 +247,16 @@ export default function BrowseFlights() {
                 );
               })}
             </div>
+=======
+            <h2>Search details</h2>
+            <article className="bf-panel">
+              <p>Origin: {origin}</p>
+              <p>Destination: {destination}</p>
+              <p>Departure date: {departureDate}</p>
+              <p>Adults: {adults}</p>
+              <p>Cabin class: {cabinClass}</p>
+            </article>
+>>>>>>> Stashed changes
           </>
         )}
       </section>
