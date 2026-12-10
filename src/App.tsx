@@ -12,12 +12,14 @@ import BrowseFlights from "./components/BrowseFlights/BrowseFlights.tsx";
 function App() {
   const [isLogged, setIsLogged] = useState<boolean | null>(null);
 
+  // On every page load ask the server whether the JWT cookie is still valid.
   useEffect(() => {
     fetch("/api/me")
       .then((response) => setIsLogged(response.ok))
       .catch(() => setIsLogged(false));
   }, []);
 
+  // Wait for the answer, so the guest navigation does not flash.
   if (isLogged === null) {
     return <p>Loading...</p>;
   }

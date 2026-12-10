@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken";
 import User from "../models/models.js";
 
-const SECRET = process.env.JWT_SECRET || "superSecret";
+// Read the secret when it is used, so signing and verifying always see the same value.
+const getSecret = () => process.env.JWT_SECRET || "superSecret";
 
 export async function createToken(UserData) {
   const user = await User.findOne({ email: UserData.email });
@@ -15,7 +16,11 @@ export async function createToken(UserData) {
     email: user.email,
   };
 
-  return jwt.sign(payload, SECRET, { expiresIn: "2d" });
+  return jwt.sign(payload, getSecret(), { expiresIn: "2d" });
+}
+
+export function verifyToken(token) {
+  return jwt.verify(token, getSecret()); // Throws if the token is invalid or expired.
 }
 
 
