@@ -26,7 +26,7 @@ function useLogout() {
 		}
 
 		void logout();
-	}, );
+	}, [navigate, setIsLogged]);
 
 	return { loading, error };
 }
