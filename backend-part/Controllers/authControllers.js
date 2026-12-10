@@ -124,7 +124,11 @@ AuthControllers.post("/verify", async (req, res) => {
     }
 
     const jwt = await createToken(user);
-    res.cookie("auth", jwt, { httpOnly: true });
+    res.cookie("auth", jwt, {
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 2 * 24 * 60 * 60 * 1000, // Same lifetime as the JWT (2 days).
+    });
     return res.json({ message: "Профилът е потвърден успешно" });
   } catch (err) {
     console.error("Грешка при потвърждение:", err);
@@ -163,6 +167,15 @@ AuthControllers.post("/resend-code", async (req, res) => {
       .status(502)
       .json({ message: "Новият код за потвърждение не можа да бъде изпратен" });
   }
+});
+
+// Lets the client restore its login state after a page reload.
+AuthControllers.get("/me", (req, res) => {
+  if (!req.user) {
+    return res.sendStatus(401);
+  }
+
+  return res.json({ email: req.user.email });
 });
 
 AuthControllers.post("/logout", (_req, res) => {
