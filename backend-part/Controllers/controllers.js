@@ -11,11 +11,16 @@ Controllers.get("/flights", async (req, res) => {
     if (!response.ok) {
       return res
         .status(response.status)
-        .json({ error: `OpenSky request failed with status ${response.status}` });
+        .json({
+          error: `OpenSky request failed with status ${response.status}`,
+        });
     }
 
     console.log("Remaining:", response.headers.get("x-rate-limit-remaining"));
-    console.log("Retry after:", response.headers.get("x-rate-limit-retry-after-seconds"));
+    console.log(
+      "Retry after:",
+      response.headers.get("x-rate-limit-retry-after-seconds"),
+    );
 
     const planesInfo = await response.json();
     res.json(planesInfo);

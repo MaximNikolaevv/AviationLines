@@ -30,11 +30,12 @@ export default function Register() {
       password: values.password as string,
     });
 
+    console.log("Registration result:", result);
+
     if (result) {
       sessionStorage.setItem("verificationEmail", values.email as string); // Запомня за кой профил е изпратен кодът.
       navigate("/verify");
     }
-
   };
 
   return (

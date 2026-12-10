@@ -1,0 +1,522 @@
+
+/* =========================================
+   BROWSE FLIGHTS
+========================================= */
+
+.bf-page {
+  --bf-panel: rgba(15, 27, 47, 0.96);
+  --bf-input: #1b2a46;
+  --bf-input-hover: #223553;
+  --bf-text: #f1f5fb;
+  --bf-muted: #9aacc5;
+  --bf-border: rgba(148, 174, 210, 0.18);
+  --bf-blue: #438cff;
+  --bf-cyan: #35c5e8;
+  --bf-green: #45d6a0;
+  --bf-danger: #ff7777;
+
+  width: min(100% - 48px, 1120px);
+  margin: 0 auto;
+  padding: 36px 0 70px;
+  color: var(--bf-text);
+  font-family: "Inter", "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+.bf-page *,
+.bf-page *::before,
+.bf-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.bf-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 155px;
+  margin-bottom: 38px;
+  padding: 30px 32px;
+
+  background:
+    radial-gradient(
+      circle at 90% 10%,
+      rgba(53, 197, 232, 0.35),
+      transparent 35%
+    ),
+    linear-gradient(120deg, #1044c8, #0879e9 65%, #159bc9);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.25);
+}
+
+.bf-header::after {
+  content: "✈";
+  position: absolute;
+  z-index: -1;
+  right: 35px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-12deg);
+  font-size: 105px;
+  color: white;
+  opacity: 0.13;
+  pointer-events: none;
+}
+
+.bf-header h1 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: clamp(27px, 4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.bf-header p {
+  max-width: 470px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   FILTER LAYOUT
+========================================= */
+
+.bf-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 22px;
+}
+
+.bf-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 25px;
+  background: var(--bf-panel);
+  border: 1px solid var(--bf-border);
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.bf-panel:hover {
+  border-color: rgba(67, 140, 255, 0.35);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+}
+
+.bf-panel legend {
+  padding: 5px 13px;
+  margin-left: -5px;
+  border-radius: 30px;
+
+  color: #70aaff;
+  background: rgba(67, 140, 255, 0.17);
+
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+}
+
+.bf-panel-hint {
+  margin: -5px 0 2px;
+  color: var(--bf-muted);
+  font-size: 13px;
+}
+
+/* =========================================
+   FORM ROWS
+========================================= */
+
+.bf-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.bf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bf-field label {
+  color: var(--bf-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+/* =========================================
+   INPUTS AND SELECTS
+========================================= */
+
+.bf-field input,
+.bf-field select {
+  width: 100%;
+  min-width: 0;
+  height: 45px;
+  padding: 0 13px;
+
+  background: var(--bf-input);
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  color: var(--bf-text);
+  font-family: inherit;
+  font-size: 14px;
+
+  outline: none;
+  color-scheme: dark;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.bf-field input:hover,
+.bf-field select:hover {
+  background: var(--bf-input-hover);
+  border-color: var(--bf-border);
+}
+
+.bf-field input:focus,
+.bf-field select:focus {
+  background: #192b49;
+  border-color: var(--bf-blue);
+  box-shadow: 0 0 0 3px rgba(67, 140, 255, 0.16);
+}
+
+.bf-field input::placeholder {
+  color: #7185a3;
+}
+
+/* Airport codes */
+
+.bf-field input.bf-code {
+  height: 48px;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+/* Select arrow */
+
+.bf-field select {
+  appearance: none;
+  padding-right: 35px;
+  cursor: pointer;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aacc5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.bf-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.bf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 46px;
+  padding: 0 23px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.bf-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.bf-btn:focus-visible {
+  outline: 2px solid var(--bf-cyan);
+  outline-offset: 3px;
+}
+
+.bf-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bf-btn-primary {
+  min-width: 175px;
+  color: white;
+  background: linear-gradient(110deg, #347df4, #438cff);
+  box-shadow: 0 6px 20px rgba(67, 140, 255, 0.22);
+}
+
+.bf-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(110deg, #438cff, #35a6ed);
+  box-shadow: 0 8px 25px rgba(67, 140, 255, 0.35);
+}
+
+.bf-btn-ghost {
+  color: #c4d2e6;
+  background: transparent;
+  border-color: var(--bf-border);
+}
+
+.bf-btn-ghost:hover:not(:disabled) {
+  color: white;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(148, 174, 210, 0.4);
+}
+
+/* =========================================
+   ERROR
+========================================= */
+
+.bf-page [role="alert"] {
+  margin: 20px 0;
+  padding: 14px 17px;
+
+  color: #ffaaaa;
+  background: rgba(255, 80, 80, 0.09);
+  border: 1px solid rgba(255, 100, 100, 0.3);
+  border-left: 4px solid var(--bf-danger);
+  border-radius: 9px;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================================
+   RESULTS
+========================================= */
+
+.bf-page section[aria-live="polite"] {
+  margin-top: 42px;
+}
+
+.bf-page section[aria-live="polite"] h2 {
+  margin: 0 0 20px;
+  color: var(--bf-text);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.bf-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+/* Individual offer */
+
+.bf-results .bf-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 22px;
+  gap: 11px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(25, 43, 70, 0.98),
+      rgba(13, 25, 44, 0.98)
+    );
+
+  border: 1px solid rgba(120, 157, 205, 0.2);
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.bf-results .bf-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--bf-blue), var(--bf-cyan));
+}
+
+.bf-results .bf-panel:hover {
+  transform: translateY(-4px);
+  border-color: rgba(67, 140, 255, 0.5);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+}
+
+.bf-results .bf-panel h3 {
+  margin: 2px 0 3px;
+  color: var(--bf-muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.bf-results .bf-panel p {
+  margin: 0;
+  color: #b7c8df;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Route */
+
+.bf-results .bf-panel p:nth-of-type(1) {
+  color: white;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+/* Price */
+
+.bf-results .bf-panel p:nth-of-type(2) {
+  margin: 3px 0 5px;
+  padding-bottom: 13px;
+  border-bottom: 1px dashed var(--bf-border);
+
+  color: #79b0ff;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+/* Duration and stops */
+
+.bf-results .bf-panel p:nth-of-type(3),
+.bf-results .bf-panel p:nth-of-type(4) {
+  color: #c4d2e6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Fare status */
+
+.bf-results .bf-panel p:last-of-type {
+  align-self: flex-start;
+  margin-top: 5px;
+  padding: 5px 10px;
+
+  color: #b7c8df;
+  background: rgba(36, 55, 83, 0.6);
+  border: 1px solid var(--bf-border);
+  border-radius: 30px;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 850px) {
+  .bf-filters {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .bf-page {
+    width: min(100% - 36px, 650px);
+  }
+}
+
+@media (max-width: 520px) {
+  .bf-page {
+    width: calc(100% - 24px);
+    padding-top: 18px;
+    padding-bottom: 40px;
+  }
+
+  .bf-header {
+    min-height: 140px;
+    padding: 23px 20px;
+    margin-bottom: 27px;
+  }
+
+  .bf-header::after {
+    right: 10px;
+    font-size: 75px;
+  }
+
+  .bf-header h1 {
+    max-width: 80%;
+    font-size: 28px;
+  }
+
+  .bf-header p {
+    max-width: 90%;
+    font-size: 12px;
+  }
+
+  .bf-panel {
+    padding: 21px 17px;
+  }
+
+  .bf-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .bf-actions {
+    flex-direction: column-reverse;
+  }
+
+  .bf-btn,
+  .bf-btn-primary {
+    width: 100%;
+  }
+
+  .bf-results {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-page *,
+  .bf-page *::before,
+  .bf-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

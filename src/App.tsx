@@ -4,13 +4,25 @@ import { Routes, Route } from "react-router-dom";
 import Register from "./components/Register/register.tsx";
 import Login from "./components/Login/login.tsx";
 import Logout from "./components/Logout/logout";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { UserContext } from "./context/context";
 import Verify from "./components/Verification/verification.tsx";
 import BrowseFlights from "./components/BrowseFlights/BrowseFlights.tsx";
 
 function App() {
-  const [isLogged, setIsLogged] = useState<boolean>(false);
+  const [isLogged, setIsLogged] = useState<boolean | null>(null);
+
+  // On every page load ask the server whether the JWT cookie is still valid.
+  useEffect(() => {
+    fetch("/api/me")
+      .then((response) => setIsLogged(response.ok))
+      .catch(() => setIsLogged(false));
+  }, []);
+
+  // Wait for the answer, so the guest navigation does not flash.
+  if (isLogged === null) {
+    return <p>Loading...</p>;
+  }
 
   return (
     <UserContext.Provider value={{ isLogged, setIsLogged }}>
