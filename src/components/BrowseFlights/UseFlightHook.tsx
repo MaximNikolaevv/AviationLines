@@ -1,10 +1,25 @@
-import { useState } from "react";
-import type { FlightSearch } from "./BrowseFlights";
+import { useEffect, useState } from "react";
+import type { FlightOffer, FlightSearch } from "./BrowseFlights";
+import loadSampleFlights from "./sampleFlights.ts";
 
 export default function useFlights() {
-  const [offers, setOffers] = useState([]);
+  const [offers, setOffers] = useState<FlightOffer[]>([]);
+  const [isSample, setIsSample] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // Load the sample flights once, when the page first opens
+  useEffect(() => {
+    let ignore = false;
+
+    loadSampleFlights().then((flights) => {
+      if (!ignore) setOffers(flights);
+    });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const searchFlights = async (searchData: FlightSearch) => {
     if (
@@ -46,6 +61,7 @@ export default function useFlights() {
       }
 
       setOffers(Array.isArray(data) ? data : (data.itineraries ?? []));
+      setIsSample(false);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Something went wrong");
     } finally {
@@ -55,6 +71,7 @@ export default function useFlights() {
 
   return {
     offers,
+    isSample,
     loading,
     error,
     searchFlights,
