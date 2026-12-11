@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 import { useEffect, useState } from "react";
 import type { FlightOffer, FlightSearch } from "./BrowseFlights";
 import loadSampleFlights from "./sampleFlights.ts";
@@ -22,16 +21,6 @@ export default function useFlights() {
     };
   }, []);
 
-=======
-import { useState } from "react";
-import type { FlightSearch } from "./BrowseFlights";
-
-export default function useFlights() {
-  const [offers, setOffers] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
->>>>>>> Stashed changes
   const searchFlights = async (searchData: FlightSearch) => {
     if (
       !searchData.origin.trim() ||
@@ -52,7 +41,7 @@ export default function useFlights() {
 
     try {
       setLoading(true);
-      
+
       const { departureDate, ...searchParams } = searchData;
       const response = await fetch("/offers/proposedOffers", {
         method: "POST",
@@ -72,10 +61,7 @@ export default function useFlights() {
       }
 
       setOffers(Array.isArray(data) ? data : (data.itineraries ?? []));
-<<<<<<< Updated upstream
       setIsSample(false);
-=======
->>>>>>> Stashed changes
     } catch (error) {
       setError(error instanceof Error ? error.message : "Something went wrong");
     } finally {
@@ -85,10 +71,7 @@ export default function useFlights() {
 
   return {
     offers,
-<<<<<<< Updated upstream
     isSample,
-=======
->>>>>>> Stashed changes
     loading,
     error,
     searchFlights,

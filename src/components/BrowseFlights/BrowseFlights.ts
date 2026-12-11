@@ -26,17 +26,13 @@ export type FlightOffer = {
     carrier?: string;
     duration_minutes?: number;
     segments?: Array<{
-      origin?: string;
-      destination?: string;
-      departure?: string;
-      arrival?: string;
-      carrier?: string;
+      departure_airport?: string;
+      arrival_airport?: string;
+      departure_time_local?: string;
+      arrival_time_local?: string;
+      marketing_carrier_code?: string;
       flight_number?: string;
     }>;
   };
   [key: string]: unknown;
-<<<<<<< Updated upstream
 };
-=======
-}
->>>>>>> Stashed changes

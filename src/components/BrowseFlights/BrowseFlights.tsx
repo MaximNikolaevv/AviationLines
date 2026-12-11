@@ -2,8 +2,30 @@ import { useState } from "react";
 import "./BrowseFlights.css";
 import type { CabinClass } from "./BrowseFlights.ts";
 import useFlights from "./UseFlightHook.tsx";
+import FlightCard from "./FlightCard.tsx";
 
 const today = new Date().toISOString().slice(0, 10);
+
+// Returns six consecutive days around the selected date, never in the past
+const getDateStrip = (selected: string) => {
+  const start = new Date(selected || today);
+  start.setUTCDate(start.getUTCDate() - 2);
+  const first = new Date(Math.max(start.getTime(), Date.parse(today)));
+
+  return Array.from({ length: 6 }, (_, index) => {
+    const day = new Date(first);
+    day.setUTCDate(first.getUTCDate() + index);
+    return day.toISOString().slice(0, 10);
+  });
+};
+
+const formatDay = (date: string) =>
+  new Date(date).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
 
 export default function BrowseFlights() {
   const [origin, setOrigin] = useState("SOF");
@@ -14,12 +36,24 @@ export default function BrowseFlights() {
   const [maxStops, setMaxStops] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [currency, setCurrency] = useState("EUR");
+  const [sortBy, setSortBy] = useState<"price" | "duration">("price");
 
-<<<<<<< Updated upstream
   const { offers, isSample, loading, error, searchFlights } = useFlights();
-=======
-  const { offers, loading, error, searchFlights } = useFlights();
->>>>>>> Stashed changes
+
+  const priceOf = (offer: (typeof offers)[number]) =>
+    Number(offer.price?.amount ?? Infinity);
+  const durationOf = (offer: (typeof offers)[number]) =>
+    offer.outbound?.duration_minutes ?? Infinity;
+
+  const valueOf = sortBy === "price" ? priceOf : durationOf;
+  const sortedOffers = [...offers].sort((a, b) => valueOf(a) - valueOf(b));
+  const lowestPrice = Math.min(...offers.map(priceOf));
+  const shortestDuration = Math.min(...offers.map(durationOf));
+
+  const swapAirports = () => {
+    setOrigin(destination);
+    setDestination(origin);
+  };
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -56,113 +90,133 @@ export default function BrowseFlights() {
       </header>
 
       <form onSubmit={onSubmit}>
-        <div className="bf-filters">
-          <fieldset className="bf-panel">
-            <legend>Basic</legend>
-            <p className="bf-panel-hint">Where, when and who flies.</p>
+        <div className="bf-search">
+          <div className="bf-field">
+            <label htmlFor="from">From</label>
+            <input
+              id="from"
+              name="from"
+              className="bf-code"
+              value={origin}
+              onChange={(event) => setOrigin(event.target.value.toUpperCase())}
+              placeholder="SOF"
+              maxLength={3}
+              required
+            />
+          </div>
 
-            <div className="bf-row">
+          <button
+            type="button"
+            className="bf-swap"
+            onClick={swapAirports}
+            aria-label="Swap origin and destination"
+          >
+            ⇄
+          </button>
+
+          <div className="bf-field">
+            <label htmlFor="to">To</label>
+            <input
+              id="to"
+              name="to"
+              className="bf-code"
+              value={destination}
+              onChange={(event) =>
+                setDestination(event.target.value.toUpperCase())
+              }
+              placeholder="LHR"
+              maxLength={3}
+              required
+            />
+          </div>
+
+          <div className="bf-field">
+            <label htmlFor="date">Departure date</label>
+            <input
+              id="date"
+              name="date"
+              type="date"
+              min={today}
+              value={departureDate}
+              onChange={(event) => setDepartureDate(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="bf-field">
+            <label htmlFor="adults">Passengers</label>
+            <input
+              id="adults"
+              name="adults"
+              type="number"
+              min="1"
+              max="9"
+              value={adults}
+              onChange={(event) =>
+                setAdults(Math.max(1, Number(event.target.value)))
+              }
+            />
+          </div>
+
+          <div className="bf-field">
+            <label htmlFor="cabin">Cabin class</label>
+            <select
+              id="cabin"
+              name="cabin"
+              value={cabinClass}
+              onChange={(event) =>
+                setCabinClass(event.target.value as CabinClass)
+              }
+            >
+              <option value="economy">Economy</option>
+              <option value="premium_economy">Premium economy</option>
+              <option value="business">Business</option>
+              <option value="first">First</option>
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            className="bf-btn bf-btn-primary"
+            disabled={loading}
+          >
+            {loading ? "Searching..." : "Search flights"}
+          </button>
+        </div>
+
+        {error && <p role="alert">{error}</p>}
+
+        <div className="bf-layout">
+          <aside className="bf-sidebar">
+            <p className="bf-count">{offers.length} results</p>
+
+            <div className="bf-sidebar-head">
+              <h2>Filters</h2>
+              <button type="button" className="bf-link" onClick={resetFilters}>
+                Clear all
+              </button>
+            </div>
+
+            <details open>
+              <summary>Stops</summary>
               <div className="bf-field">
-                <label htmlFor="from">From</label>
-                <input
-                  id="from"
-                  name="from"
-                  className="bf-code"
-                  value={origin}
-                  onChange={(event) =>
-                    setOrigin(event.target.value.toUpperCase())
-                  }
-                  placeholder="SOF"
-                  maxLength={3}
-                  required
-                />
+                <label htmlFor="stops">Maximum stops</label>
+                <select
+                  id="stops"
+                  name="stops"
+                  value={maxStops}
+                  onChange={(event) => setMaxStops(event.target.value)}
+                >
+                  <option value="">Any</option>
+                  <option value="0">Direct only</option>
+                  <option value="1">Up to 1 stop</option>
+                  <option value="2">Up to 2 stops</option>
+                </select>
               </div>
+            </details>
 
-              <div className="bf-field">
-                <label htmlFor="to">To</label>
-                <input
-                  id="to"
-                  name="to"
-                  className="bf-code"
-                  value={destination}
-                  onChange={(event) =>
-                    setDestination(event.target.value.toUpperCase())
-                  }
-                  placeholder="LHR"
-                  maxLength={3}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="bf-field">
-              <label htmlFor="date">Departure date</label>
-              <input
-                id="date"
-                name="date"
-                type="date"
-                min={today}
-                value={departureDate}
-                onChange={(event) => setDepartureDate(event.target.value)}
-                required
-              />
-            </div>
-
-            <div className="bf-field">
-              <label htmlFor="cabin">Cabin class</label>
-              <select
-                id="cabin"
-                name="cabin"
-                value={cabinClass}
-                onChange={(event) =>
-                  setCabinClass(event.target.value as CabinClass)
-                }
-              >
-                <option value="economy">Economy</option>
-                <option value="premium_economy">Premium economy</option>
-                <option value="business">Business</option>
-                <option value="first">First</option>
-              </select>
-            </div>
-
-            <div className="bf-field">
-              <label htmlFor="adults">Passengers</label>
-              <input
-                id="adults"
-                name="adults"
-                type="number"
-                min="1"
-                max="9"
-                value={adults}
-                onChange={(event) =>
-                  setAdults(Math.max(1, Number(event.target.value)))
-                }
-              />
-            </div>
-          </fieldset>
-
-          <fieldset className="bf-panel">
-            <legend>Specific</legend>
-            <p className="bf-panel-hint">
-              Narrow down the offers returned by the provider.
-            </p>
-
-            <div className="bf-field">
-              <label htmlFor="stops">Maximum stops</label>
-              <select
-                id="stops"
-                name="stops"
-                value={maxStops}
-                onChange={(event) => setMaxStops(event.target.value)}
-              >
-                <option value="">Any</option>
-                <option value="0">Direct only</option>
-                <option value="1">Up to 1 stop</option>
-                <option value="2">Up to 2 stops</option>
-              </select>
-            </div>
-
-            <div className="bf-row">
+            <details open>
+              <summary>Price</summary>
               <div className="bf-field">
                 <label htmlFor="price">Maximum price</label>
                 <input
@@ -190,76 +244,52 @@ export default function BrowseFlights() {
                   <option value="BGN">BGN</option>
                 </select>
               </div>
+            </details>
+          </aside>
+
+          <div className="bf-main">
+            <div className="bf-dates">
+              {getDateStrip(departureDate).map((date) => (
+                <button
+                  type="button"
+                  key={date}
+                  className={
+                    date === departureDate ? "bf-date active" : "bf-date"
+                  }
+                  onClick={() => setDepartureDate(date)}
+                >
+                  {formatDay(date)}
+                </button>
+              ))}
             </div>
-          </fieldset>
-        </div>
 
-        <div className="bf-actions">
-          <button
-            type="button"
-            className="bf-btn bf-btn-ghost"
-            onClick={resetFilters}
-          >
-            Reset filters
-          </button>
+            <div className="bf-toolbar">
+              <h2>{isSample ? "Sample flights" : "Flight offers"}</h2>
+              <select
+                aria-label="Sort offers"
+                value={sortBy}
+                onChange={(event) =>
+                  setSortBy(event.target.value as "price" | "duration")
+                }
+              >
+                <option value="price">Sort: Cheapest</option>
+                <option value="duration">Sort: Fastest</option>
+              </select>
+            </div>
 
-          <button
-            type="submit"
-            className="bf-btn bf-btn-primary"
-            disabled={loading}
-          >
-            {loading ? "Searching..." : "Search flights"}
-          </button>
+            <section className="bf-results" aria-live="polite">
+              {sortedOffers.map((offer, index) => (
+                <FlightCard
+                  key={offer.ignav_id ?? offer.id ?? index}
+                  offer={offer}
+                  isCheapest={priceOf(offer) === lowestPrice}
+                  isFastest={durationOf(offer) === shortestDuration}
+                />
+              ))}
+            </section>
+          </div>
         </div>
       </form>
-
-      {error && <p role="alert">{error}</p>}
-
-      <section aria-live="polite">
-        {offers.length > 0 && (
-          <>
-<<<<<<< Updated upstream
-            <h2>{isSample ? "Sample flights" : "Flight offers"}</h2>
-            <div className="bf-results">
-              {offers.map((offer, index) => {
-                const segments = offer.outbound?.segments ?? [];
-                const duration = offer.outbound?.duration_minutes ?? 0;
-                const stops = Math.max(0, segments.length - 1);
-
-                return (
-                  <article
-                    className="bf-panel"
-                    key={offer.ignav_id ?? offer.id ?? index}
-                  >
-                    <h3>{offer.outbound?.carrier}</h3>
-                    <p>
-                      {segments[0]?.origin} → {segments.at(-1)?.destination}
-                    </p>
-                    <p>
-                      {offer.price?.amount} {offer.price?.currency}
-                    </p>
-                    <p>
-                      Duration: {Math.floor(duration / 60)}h {duration % 60}m
-                    </p>
-                    <p>Stops: {stops === 0 ? "Direct" : stops}</p>
-                    <p>Fare status: {offer.price?.status ?? "unknown"}</p>
-                  </article>
-                );
-              })}
-            </div>
-=======
-            <h2>Search details</h2>
-            <article className="bf-panel">
-              <p>Origin: {origin}</p>
-              <p>Destination: {destination}</p>
-              <p>Departure date: {departureDate}</p>
-              <p>Adults: {adults}</p>
-              <p>Cabin class: {cabinClass}</p>
-            </article>
->>>>>>> Stashed changes
-          </>
-        )}
-      </section>
     </div>
   );
 }

@@ -8,7 +8,16 @@ const sampleFlights: FlightOffer[] = [
     outbound: {
       carrier: "Bulgaria Air",
       duration_minutes: 200,
-      segments: [{ origin: "SOF", destination: "LHR", flight_number: "FB851" }],
+      segments: [
+        {
+          departure_airport: "SOF",
+          arrival_airport: "LHR",
+          departure_time_local: "2027-02-26T07:30:00",
+          arrival_time_local: "2027-02-26T08:50:00",
+          marketing_carrier_code: "FB",
+          flight_number: "851",
+        },
+      ],
     },
   },
   {
@@ -17,7 +26,16 @@ const sampleFlights: FlightOffer[] = [
     outbound: {
       carrier: "Wizz Air",
       duration_minutes: 205,
-      segments: [{ origin: "SOF", destination: "LTN", flight_number: "W64301" }],
+      segments: [
+        {
+          departure_airport: "SOF",
+          arrival_airport: "LTN",
+          departure_time_local: "2027-02-26T19:00:00",
+          arrival_time_local: "2027-02-26T20:25:00",
+          marketing_carrier_code: "W6",
+          flight_number: "4301",
+        },
+      ],
     },
   },
   {
@@ -27,8 +45,22 @@ const sampleFlights: FlightOffer[] = [
       carrier: "Lufthansa",
       duration_minutes: 315,
       segments: [
-        { origin: "SOF", destination: "FRA", flight_number: "LH1429" },
-        { origin: "FRA", destination: "LHR", flight_number: "LH920" },
+        {
+          departure_airport: "SOF",
+          arrival_airport: "FRA",
+          departure_time_local: "2027-02-26T06:00:00",
+          arrival_time_local: "2027-02-26T07:30:00",
+          marketing_carrier_code: "LH",
+          flight_number: "1429",
+        },
+        {
+          departure_airport: "FRA",
+          arrival_airport: "LHR",
+          departure_time_local: "2027-02-26T09:30:00",
+          arrival_time_local: "2027-02-26T10:15:00",
+          marketing_carrier_code: "LH",
+          flight_number: "920",
+        },
       ],
     },
   },
