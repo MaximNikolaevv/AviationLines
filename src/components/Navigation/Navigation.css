@@ -127,3 +127,261 @@ main,
 .btn-register:hover {
   background: #6ee7a0;
 }
+
+:root {
+  color-scheme: dark;
+  --bg-base: #071321;
+  --bg-panel: #0c1b2c;
+  --bg-elevated: #10243a;
+  --accent: #61e6d0;
+  --accent-strong: #38c6d5;
+  --text-primary: #f2f7fc;
+  --text-secondary: #9aacc0;
+  --border-hairline: rgba(166, 194, 222,  0.16);
+  --font-ui: Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root,
+#box {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--text-primary);
+  background:
+    radial-gradient(ellipse at 12% -10%, rgba(35, 111, 143, 0.22), transparent 42%),
+    radial-gradient(ellipse at 96% 8%, rgba(32, 111, 107, 0.12), transparent 32%),
+    var(--bg-base);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  color: #04221f;
+  background: rgba(97, 230, 208, 0.8);
+}
+
+#box {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  min-height: 72px;
+  height: auto;
+  padding: 12px clamp(18px, 5vw, 72px);
+  color: var(--text-primary);
+  background: rgba(7, 19, 33, 0.88);
+  border-bottom: 1px solid var(--border-hairline);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(18px);
+}
+
+.nav-left,
+.nav-right {
+  gap: clamp(10px, 2vw, 22px);
+}
+
+.nav-logo {
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.nav-logo:hover {
+  color: var(--accent);
+}
+
+.clock {
+  padding: 7px 11px;
+  color: #b6c8d9;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.btn-Flights,
+.btn-Weather {
+  color: #b7c8d9;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-Flights:hover,
+.btn-Weather:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.btn-login,
+.btn-logout,
+.btn-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.btn-login,
+.btn-logout {
+  color: #d7e4f0;
+  border-color: var(--border-hairline);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.btn-login:hover,
+.btn-logout:hover {
+  border-color: rgba(97, 230, 208, 0.5);
+  background: rgba(97, 230, 208, 0.08);
+}
+
+.btn-register {
+  color: #052320;
+  background: linear-gradient(135deg, var(--accent), #8cf0d9);
+  box-shadow: 0 8px 22px rgba(65, 211, 190, 0.18);
+}
+
+.btn-register:hover {
+  color: #052320;
+  background: #8cf0d9;
+  transform: translateY(-1px);
+}
+
+.nav a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+main,
+#main-content {
+  display: block;
+}
+
+#main-content {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: calc(100vh - 72px);
+}
+
+#main-content > p {
+  width: min(100% - 40px, 520px);
+  margin: 48px auto;
+  padding: 18px 22px;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+}
+
+@media (max-width: 700px) {
+  .nav {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .nav-left,
+  .nav-right {
+    gap: 8px;
+  }
+
+  .nav-left {
+    flex-wrap: wrap;
+  }
+
+  .nav-right {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .nav-logo {
+    font-size: 16px;
+  }
+
+  .btn-Flights,
+  .btn-Weather {
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .btn-login,
+  .btn-logout,
+  .btn-register {
+    min-height: 36px;
+    padding: 0 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nav-left,
+  .nav-right {
+    justify-content: space-between;
+  }
+
+  .clock {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

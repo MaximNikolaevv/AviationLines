@@ -142,3 +142,127 @@
 .home-map {
   position: relative;
 }
+
+.leaflet-popup-content-wrapper {
+  color: #eef6fc;
+  background: rgba(9, 25, 42, 0.96);
+  border: 1px solid rgba(97, 230, 208, 0.24);
+  border-radius: 14px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(14px);
+}
+
+.leaflet-popup-content {
+  min-width: 176px;
+  margin: 0;
+}
+
+.plane-popup {
+  padding: 15px 16px;
+}
+
+.plane-popup-country {
+  margin-bottom: 10px;
+  color: #f3f8fc;
+  font-size: 14px;
+}
+
+.plane-popup-country::before {
+  color: #61e6d0;
+}
+
+.plane-popup-row {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.plane-popup-label {
+  color: #93a9bd;
+}
+
+.plane-popup-value {
+  color: #dceaf3;
+}
+
+.leaflet-popup-tip {
+  background: #0b1d30;
+  border: 1px solid rgba(97, 230, 208, 0.18);
+  box-shadow: none;
+}
+
+.leaflet-popup-close-button {
+  color: #8aa1b7 !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #61e6d0 !important;
+}
+
+.plane-panel {
+  top: 18px;
+  right: 18px;
+  width: min(340px, calc(100% - 36px));
+  padding: 20px;
+  color: #eef6fc;
+  background: rgba(8, 24, 40, 0.94);
+  border: 1px solid rgba(97, 230, 208, 0.26);
+  border-radius: 18px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(18px);
+}
+
+.plane-panel-close {
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  color: #9fb3c5;
+  border: 1px solid rgba(166, 194, 222, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 23px;
+}
+
+.plane-panel-close:hover {
+  color: #61e6d0;
+  background: rgba(97, 230, 208, 0.08);
+}
+
+.plane-panel-header {
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 0 30px 14px 0;
+  border-bottom: 1px solid rgba(166, 194, 222, 0.15);
+}
+
+.plane-panel-icon {
+  color: #61e6d0;
+}
+
+.plane-panel-callsign {
+  color: #f4f8fc;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.plane-panel-row {
+  padding: 9px 0;
+  border-color: rgba(166, 194, 222, 0.11);
+  font-size: 13px;
+}
+
+.plane-panel-label {
+  color: #93a9bd;
+}
+
+.plane-panel-value {
+  color: #e3edf5;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .plane-panel {
+    top: 12px;
+    right: 12px;
+  }
+}
