@@ -15,11 +15,7 @@ export default function BrowseFlights() {
   const [maxPrice, setMaxPrice] = useState("");
   const [currency, setCurrency] = useState("EUR");
 
-<<<<<<< Updated upstream
-  const { offers, isSample, loading, error, searchFlights } = useFlights();
-=======
   const { offers, loading, error, searchFlights } = useFlights();
->>>>>>> Stashed changes
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -27,9 +23,9 @@ export default function BrowseFlights() {
     searchFlights({
       origin: origin,
       destination: destination,
-      departureDate: departureDate,
+      departure_date: departureDate,
       adults: adults,
-      cabinClass: cabinClass,
+      cabin_class: cabinClass,
       market: "BG",
     });
   };
@@ -70,10 +66,9 @@ export default function BrowseFlights() {
                   className="bf-code"
                   value={origin}
                   onChange={(event) =>
-                    setOrigin(event.target.value.toUpperCase())
+                    setOrigin(event.target.value.toUpperCase().slice(0, 3))
                   }
                   placeholder="SOF"
-                  maxLength={3}
                   required
                 />
               </div>
@@ -86,7 +81,7 @@ export default function BrowseFlights() {
                   className="bf-code"
                   value={destination}
                   onChange={(event) =>
-                    setDestination(event.target.value.toUpperCase())
+                    setDestination(event.target.value.toUpperCase().slice(0, 3))
                   }
                   placeholder="LHR"
                   maxLength={3}
@@ -218,36 +213,6 @@ export default function BrowseFlights() {
       <section aria-live="polite">
         {offers.length > 0 && (
           <>
-<<<<<<< Updated upstream
-            <h2>{isSample ? "Sample flights" : "Flight offers"}</h2>
-            <div className="bf-results">
-              {offers.map((offer, index) => {
-                const segments = offer.outbound?.segments ?? [];
-                const duration = offer.outbound?.duration_minutes ?? 0;
-                const stops = Math.max(0, segments.length - 1);
-
-                return (
-                  <article
-                    className="bf-panel"
-                    key={offer.ignav_id ?? offer.id ?? index}
-                  >
-                    <h3>{offer.outbound?.carrier}</h3>
-                    <p>
-                      {segments[0]?.origin} → {segments.at(-1)?.destination}
-                    </p>
-                    <p>
-                      {offer.price?.amount} {offer.price?.currency}
-                    </p>
-                    <p>
-                      Duration: {Math.floor(duration / 60)}h {duration % 60}m
-                    </p>
-                    <p>Stops: {stops === 0 ? "Direct" : stops}</p>
-                    <p>Fare status: {offer.price?.status ?? "unknown"}</p>
-                  </article>
-                );
-              })}
-            </div>
-=======
             <h2>Search details</h2>
             <article className="bf-panel">
               <p>Origin: {origin}</p>
@@ -256,7 +221,6 @@ export default function BrowseFlights() {
               <p>Adults: {adults}</p>
               <p>Cabin class: {cabinClass}</p>
             </article>
->>>>>>> Stashed changes
           </>
         )}
       </section>
