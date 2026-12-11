@@ -246,11 +246,6 @@ export default function SearchBar(props: SearchBarProps) {
             </p>
           )}
         </div>
-
-        <div className="bf-title">
-          <span aria-hidden="true">✈</span>
-          <h1>Browse Flights</h1>
-        </div>
       </div>
     </header>
   );
