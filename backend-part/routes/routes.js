@@ -1,13 +1,7 @@
 import { Router } from "express";
 import Controllers from "../Controllers/controllers.js";
 import AuthControllers from "../Controllers/authControllers.js";
-<<<<<<< Updated upstream
 import OffersControllers from "../Controllers/offersControllers.js";
-=======
-import OffersControllers from "../Controllers/OffersControllers.js";
-
-
->>>>>>> Stashed changes
 
 const router = Router();
 

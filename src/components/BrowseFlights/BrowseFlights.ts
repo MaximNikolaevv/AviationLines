@@ -3,9 +3,9 @@ export type CabinClass = "economy" | "premium_economy" | "business" | "first";
 export type FlightSearch = {
   origin: string;
   destination: string;
-  departureDate: string;
+  departure_date: string;
   adults: number;
-  cabinClass: CabinClass;
+  cabin_class: CabinClass;
   market: string;
 };
 
@@ -35,4 +35,4 @@ export type FlightOffer = {
     }>;
   };
   [key: string]: unknown;
-};
+}
