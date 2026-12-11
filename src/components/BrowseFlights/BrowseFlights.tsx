@@ -3,6 +3,7 @@ import "./BrowseFlights.css";
 import type { CabinClass } from "./BrowseFlights.ts";
 import useFlights from "./UseFlightHook.tsx";
 import FlightCard from "./FlightCard.tsx";
+import SearchBar, { type TripType } from "./SearchBar.tsx";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -31,6 +32,8 @@ export default function BrowseFlights() {
   const [origin, setOrigin] = useState("SOF");
   const [destination, setDestination] = useState("LHR");
   const [departureDate, setDepartureDate] = useState("");
+  const [returnDate, setReturnDate] = useState("");
+  const [tripType, setTripType] = useState<TripType>("oneway");
   const [cabinClass, setCabinClass] = useState<CabinClass>("economy");
   const [adults, setAdults] = useState(1);
   const [maxStops, setMaxStops] = useState("");
@@ -50,11 +53,6 @@ export default function BrowseFlights() {
   const lowestPrice = Math.min(...offers.map(priceOf));
   const shortestDuration = Math.min(...offers.map(durationOf));
 
-  const swapAirports = () => {
-    setOrigin(destination);
-    setDestination(origin);
-  };
-
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
@@ -72,6 +70,8 @@ export default function BrowseFlights() {
     setOrigin("SOF");
     setDestination("LHR");
     setDepartureDate("");
+    setReturnDate("");
+    setTripType("oneway");
     setCabinClass("economy");
     setAdults(1);
     setMaxStops("");
@@ -81,108 +81,13 @@ export default function BrowseFlights() {
 
   return (
     <div className="bf-page">
-      <header className="bf-header">
-        <h1>Browse Flights</h1>
-        <p>
-          Search live flight offers departing from Bulgaria or any airport
-          supported by the provider.
-        </p>
-      </header>
-
       <form onSubmit={onSubmit}>
-        <div className="bf-search">
-          <div className="bf-field">
-            <label htmlFor="from">From</label>
-            <input
-              id="from"
-              name="from"
-              className="bf-code"
-              value={origin}
-              onChange={(event) => setOrigin(event.target.value.toUpperCase())}
-              placeholder="SOF"
-              maxLength={3}
-              required
-            />
-          </div>
-
-          <button
-            type="button"
-            className="bf-swap"
-            onClick={swapAirports}
-            aria-label="Swap origin and destination"
-          >
-            ⇄
-          </button>
-
-          <div className="bf-field">
-            <label htmlFor="to">To</label>
-            <input
-              id="to"
-              name="to"
-              className="bf-code"
-              value={destination}
-              onChange={(event) =>
-                setDestination(event.target.value.toUpperCase())
-              }
-              placeholder="LHR"
-              maxLength={3}
-              required
-            />
-          </div>
-
-          <div className="bf-field">
-            <label htmlFor="date">Departure date</label>
-            <input
-              id="date"
-              name="date"
-              type="date"
-              min={today}
-              value={departureDate}
-              onChange={(event) => setDepartureDate(event.target.value)}
-              required
-            />
-          </div>
-
-          <div className="bf-field">
-            <label htmlFor="adults">Passengers</label>
-            <input
-              id="adults"
-              name="adults"
-              type="number"
-              min="1"
-              max="9"
-              value={adults}
-              onChange={(event) =>
-                setAdults(Math.max(1, Number(event.target.value)))
-              }
-            />
-          </div>
-
-          <div className="bf-field">
-            <label htmlFor="cabin">Cabin class</label>
-            <select
-              id="cabin"
-              name="cabin"
-              value={cabinClass}
-              onChange={(event) =>
-                setCabinClass(event.target.value as CabinClass)
-              }
-            >
-              <option value="economy">Economy</option>
-              <option value="premium_economy">Premium economy</option>
-              <option value="business">Business</option>
-              <option value="first">First</option>
-            </select>
-          </div>
-
-          <button
-            type="submit"
-            className="bf-btn bf-btn-primary"
-            disabled={loading}
-          >
-            {loading ? "Searching..." : "Search flights"}
-          </button>
-        </div>
+        <SearchBar
+          {...{ tripType, setTripType, origin, setOrigin }}
+          {...{ destination, setDestination, departureDate, setDepartureDate }}
+          {...{ returnDate, setReturnDate, adults, setAdults }}
+          {...{ cabinClass, setCabinClass, today, loading }}
+        />
 
         {error && <p role="alert">{error}</p>}
 
