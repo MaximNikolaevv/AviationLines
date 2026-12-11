@@ -20,6 +20,7 @@ OffersControllers.post("/proposedOffers", async (req, res) => {
     });
 
     const json = await response.json();
+    console.log("Ignav response:", json);
 
     if (!response.ok) {
       console.error("Ignav error:", response.status, json);

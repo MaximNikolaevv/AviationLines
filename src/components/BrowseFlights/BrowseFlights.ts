@@ -7,6 +7,8 @@ export type FlightSearch = {
   adults: number;
   cabin_class: CabinClass;
   market: string;
+  max_stops?: number;
+  max_price?: number;
 };
 
 export type ProposedFlight = {
