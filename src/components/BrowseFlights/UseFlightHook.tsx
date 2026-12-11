@@ -26,16 +26,16 @@ export default function useFlights() {
 
     try {
       setLoading(true);
+      setError("");
 
       const searchParams = searchData;
+      console.log("Searching flights with params:", searchParams);
       const response = await fetch("/offers/proposedOffers", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          searchParams,
-        }),
+        body: JSON.stringify(searchData),
       });
 
       const data = await response.json();

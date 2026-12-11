@@ -21,12 +21,18 @@ export default function BrowseFlights() {
     event.preventDefault();
 
     searchFlights({
-      origin: origin,
-      destination: destination,
+      origin,
+      destination,
       departure_date: departureDate,
-      adults: adults,
+      adults,
       cabin_class: cabinClass,
       market: "BG",
+      ...(maxStops !== "" && {
+        max_stops: Number(maxStops),
+      }),
+      ...(maxPrice !== "" && {
+        max_price: Number(maxPrice),
+      }),
     });
   };
 
