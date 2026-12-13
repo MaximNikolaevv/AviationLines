@@ -2,20 +2,22 @@ import { useState } from "react";
 import "./BrowseFlights.css";
 import type { CabinClass } from "./BrowseFlights.ts";
 import useFlights from "./UseFlightHook.tsx";
+import CountryImage from "./CountryImage/CountryImage.tsx";
 
 const today = new Date().toISOString().slice(0, 10);
 
 export default function BrowseFlights() {
-  const [origin, setOrigin] = useState("SOF");
-  const [destination, setDestination] = useState("LHR");
+  const [origin, setOrigin] = useState("");
+  const [destination, setDestination] = useState("");
   const [departureDate, setDepartureDate] = useState("");
   const [cabinClass, setCabinClass] = useState<CabinClass>("economy");
   const [adults, setAdults] = useState(1);
   const [maxStops, setMaxStops] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [currency, setCurrency] = useState("EUR");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const { offers, loading, error, searchFlights } = useFlights();
+  const { offers, destinationDetails, loading, error, searchFlights } = useFlights();
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -32,13 +34,14 @@ export default function BrowseFlights() {
       }),
       ...(maxPrice !== "" && {
         max_price: Number(maxPrice),
+        currency,
       }),
     });
   };
 
   const resetFilters = () => {
-    setOrigin("SOF");
-    setDestination("LHR");
+    setOrigin("");
+    setDestination("");
     setDepartureDate("");
     setCabinClass("economy");
     setAdults(1);
@@ -59,7 +62,7 @@ export default function BrowseFlights() {
 
       <form onSubmit={onSubmit}>
         <div className="bf-filters">
-          <fieldset className="bf-panel">
+          <fieldset className="bf-panel bf-basic-panel">
             <legend>Basic</legend>
             <p className="bf-panel-hint">Where, when and who flies.</p>
 
@@ -72,9 +75,9 @@ export default function BrowseFlights() {
                   className="bf-code"
                   value={origin}
                   onChange={(event) =>
-                    setOrigin(event.target.value.toUpperCase().slice(0, 3))
+                    setOrigin(event.target.value)
                   }
-                  placeholder="SOF"
+                  placeholder="NEW YORK"
                   required
                 />
               </div>
@@ -87,10 +90,9 @@ export default function BrowseFlights() {
                   className="bf-code"
                   value={destination}
                   onChange={(event) =>
-                    setDestination(event.target.value.toUpperCase().slice(0, 3))
+                    setDestination(event.target.value)
                   }
-                  placeholder="LHR"
-                  maxLength={3}
+                  placeholder="LONDON"
                   required
                 />
               </div>
@@ -142,7 +144,11 @@ export default function BrowseFlights() {
             </div>
           </fieldset>
 
-          <fieldset className="bf-panel">
+          <fieldset
+            id="specific-filters"
+            className="bf-panel bf-specific-panel"
+            hidden={!filtersOpen}
+          >
             <legend>Specific</legend>
             <p className="bf-panel-hint">
               Narrow down the offers returned by the provider.
@@ -198,6 +204,16 @@ export default function BrowseFlights() {
         <div className="bf-actions">
           <button
             type="button"
+            className={`bf-btn bf-btn-filter${filtersOpen ? " is-active" : ""}`}
+            onClick={() => setFiltersOpen((open) => !open)}
+            aria-expanded={filtersOpen}
+            aria-controls="specific-filters"
+          >
+            {filtersOpen ? "Hide filters" : "Filters"}
+          </button>
+
+          <button
+            type="button"
             className="bf-btn bf-btn-ghost"
             onClick={resetFilters}
           >
@@ -219,7 +235,16 @@ export default function BrowseFlights() {
       <section aria-live="polite">
         {offers.length > 0 && (
           <>
+            {destinationDetails && (
+              <div className="bf-destination-image">
+                <h2>Explore destination</h2>
+
+                <CountryImage destinationCountry={destinationDetails.country} />
+              </div>
+            )}
+
             <h2>Search details</h2>
+
             <article className="bf-panel">
               <p>Origin: {origin}</p>
               <p>Destination: {destination}</p>

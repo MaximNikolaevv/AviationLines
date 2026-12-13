@@ -1,7 +1,7 @@
 import { Router } from "express";
 import Controllers from "../Controllers/controllers.js";
 import AuthControllers from "../Controllers/authControllers.js";
-import OffersControllers from "../Controllers/offersControllers.js";
+import OffersControllers from "../Controllers/OffersControllers.js";
 
 const router = Router();
 

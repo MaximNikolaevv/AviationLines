@@ -11,6 +11,10 @@ export type FlightSearch = {
   max_price?: number;
 };
 
+export type DestinationDetails = {
+  country: string;
+};
+
 export type ProposedFlight = {
   origin: string;
   destination: string;
