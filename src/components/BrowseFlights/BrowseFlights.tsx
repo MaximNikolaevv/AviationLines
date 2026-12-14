@@ -1,53 +1,58 @@
 import { useState } from "react";
 import "./BrowseFlights.css";
-import type { CabinClass } from "./BrowseFlights.ts";
+import type { AirportChoice, CabinClass } from "./BrowseFlights.ts";
 import useFlights from "./UseFlightHook.tsx";
 import CountryImage from "./CountryImage/CountryImage.tsx";
+import AirportInput from "./AirportInput.tsx";
+import AirportInfo from "./AirportInfo.tsx";
+import FlightResults from "./FlightResults.tsx";
+import countryName from "./countryName.ts";
 
 const today = new Date().toISOString().slice(0, 10);
+const NO_AIRPORT: AirportChoice = { text: "", airport: null };
 
 export default function BrowseFlights() {
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
+  const [origin, setOrigin] = useState(NO_AIRPORT);
+  const [destination, setDestination] = useState(NO_AIRPORT);
+  // The destination of the last search, so typing does not change the results.
+  const [searched, setSearched] = useState(NO_AIRPORT);
   const [departureDate, setDepartureDate] = useState("");
   const [cabinClass, setCabinClass] = useState<CabinClass>("economy");
   const [adults, setAdults] = useState(1);
   const [maxStops, setMaxStops] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [currency, setCurrency] = useState("EUR");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const { offers, destinationDetails, loading, error, searchFlights } = useFlights();
+  const { offers, loading, error, searchFlights, clearResults } = useFlights();
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
+    setSearched(destination);
     searchFlights({
-      origin,
-      destination,
+      origin: origin.airport?.code ?? "",
+      destination: destination.airport?.code ?? "",
       departure_date: departureDate,
       adults,
       cabin_class: cabinClass,
-      market: "BG",
       ...(maxStops !== "" && {
         max_stops: Number(maxStops),
       }),
       ...(maxPrice !== "" && {
         max_price: Number(maxPrice),
-        currency,
       }),
     });
   };
 
   const resetFilters = () => {
-    setOrigin("");
-    setDestination("");
+    setOrigin(NO_AIRPORT);
+    setDestination(NO_AIRPORT);
+    clearResults();
     setDepartureDate("");
     setCabinClass("economy");
     setAdults(1);
     setMaxStops("");
     setMaxPrice("");
-    setCurrency("EUR");
   };
 
   return (
@@ -67,35 +72,21 @@ export default function BrowseFlights() {
             <p className="bf-panel-hint">Where, when and who flies.</p>
 
             <div className="bf-row">
-              <div className="bf-field">
-                <label htmlFor="from">From</label>
-                <input
-                  id="from"
-                  name="from"
-                  className="bf-code"
-                  value={origin}
-                  onChange={(event) =>
-                    setOrigin(event.target.value)
-                  }
-                  placeholder="NEW YORK"
-                  required
-                />
-              </div>
+              <AirportInput
+                id="from"
+                label="From"
+                placeholder="City, country or code"
+                value={origin}
+                onChange={setOrigin}
+              />
 
-              <div className="bf-field">
-                <label htmlFor="to">To</label>
-                <input
-                  id="to"
-                  name="to"
-                  className="bf-code"
-                  value={destination}
-                  onChange={(event) =>
-                    setDestination(event.target.value)
-                  }
-                  placeholder="LONDON"
-                  required
-                />
-              </div>
+              <AirportInput
+                id="to"
+                label="To"
+                placeholder="City, country or code"
+                value={destination}
+                onChange={setDestination}
+              />
             </div>
 
             <div className="bf-field">
@@ -169,34 +160,18 @@ export default function BrowseFlights() {
               </select>
             </div>
 
-            <div className="bf-row">
-              <div className="bf-field">
-                <label htmlFor="price">Maximum price</label>
-                <input
-                  id="price"
-                  name="maxPrice"
-                  type="number"
-                  min="0"
-                  value={maxPrice}
-                  onChange={(event) => setMaxPrice(event.target.value)}
-                  placeholder="150"
-                />
-              </div>
-
-              <div className="bf-field">
-                <label htmlFor="currency">Currency</label>
-                <select
-                  id="currency"
-                  name="currency"
-                  value={currency}
-                  onChange={(event) => setCurrency(event.target.value)}
-                >
-                  <option value="EUR">EUR</option>
-                  <option value="GBP">GBP</option>
-                  <option value="USD">USD</option>
-                  <option value="BGN">BGN</option>
-                </select>
-              </div>
+            <div className="bf-field">
+              <label htmlFor="price">Maximum price (results currency)</label>
+              <input
+                id="price"
+                name="maxPrice"
+                type="number"
+                min="0"
+                step="1"
+                value={maxPrice}
+                onChange={(event) => setMaxPrice(event.target.value)}
+                placeholder="150"
+              />
             </div>
           </fieldset>
         </div>
@@ -230,28 +205,39 @@ export default function BrowseFlights() {
         </div>
       </form>
 
+      {(origin.airport || destination.airport) && (
+        <div className="bf-airports">
+          {origin.airport && (
+            <AirportInfo title="From" airport={origin.airport} />
+          )}
+          {destination.airport && (
+            <AirportInfo title="To" airport={destination.airport} />
+          )}
+        </div>
+      )}
+
       {error && <p role="alert">{error}</p>}
 
       <section aria-live="polite">
-        {offers.length > 0 && (
+        {offers && searched.airport && (
           <>
-            {destinationDetails && (
-              <div className="bf-destination-image">
-                <h2>Explore destination</h2>
+            <div className="bf-destination-image">
+              <h2>Explore destination</h2>
 
-                <CountryImage destinationCountry={destinationDetails.country} />
-              </div>
+              <CountryImage
+                destinationCountry={countryName(searched.airport.country)}
+              />
+            </div>
+
+            <h2>Flights to {searched.airport.city}</h2>
+
+            {offers.length > 0 ? (
+              <FlightResults offers={offers} />
+            ) : (
+              <p>
+                No flights match your filters. Try another date or more stops.
+              </p>
             )}
-
-            <h2>Search details</h2>
-
-            <article className="bf-panel">
-              <p>Origin: {origin}</p>
-              <p>Destination: {destination}</p>
-              <p>Departure date: {departureDate}</p>
-              <p>Adults: {adults}</p>
-              <p>Cabin class: {cabinClass}</p>
-            </article>
           </>
         )}
       </section>
