@@ -806,13 +806,13 @@ background img .bf-page *,
   letter-spacing: -0.03em;
 }
 
-.bf-page section[aria-live] article {
+.bf-page section[aria-live] .bf-search-details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
 }
 
-.bf-page section[aria-live] article p {
+.bf-page section[aria-live] .bf-search-details p {
   margin: 0;
   padding: 12px 14px;
   color: #c3d1de;

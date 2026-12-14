@@ -15,14 +15,19 @@ export default function useFlights() {
   const [offers, setOffers] = useState<FlightOffer[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [hasSearched, setHasSearched] = useState(false);
   const [destinationDetails, setDestinationDetails] =
     useState<DestinationDetails | null>(null);
 
   const searchFlights = async (searchData: FlightSearch) => {
+    setOffers([]);
+    setDestinationDetails(null);
+    setHasSearched(false);
+
     if (
       !searchData.origin.trim() ||
       !searchData.destination.trim() ||
-      !searchData.departure_date.trim()
+      
     ) {
       setError("Please enter origin, destination and departure date.");
       return;
@@ -39,10 +44,7 @@ export default function useFlights() {
     try {
       setLoading(true);
       setError("");
-      setDestinationDetails(null);
 
-      const searchParams = searchData;
-      console.log("Searching flights with params:", searchParams);
       const response = await fetch("/offers/proposedOffers", {
         method: "POST",
         headers: {
@@ -59,7 +61,7 @@ export default function useFlights() {
 
       setOffers(data.itineraries ?? []);
       setDestinationDetails(data.destination_details ?? null);
-      console.log("Fetched flight offers:", data);
+      setHasSearched(true);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Something went wrong");
     } finally {
@@ -70,6 +72,7 @@ export default function useFlights() {
   return {
     offers,
     destinationDetails,
+    hasSearched,
     loading,
     error,
     searchFlights,

@@ -3,6 +3,54 @@ import { Router } from "express";
 const OffersControllers = Router();
 const destinationCountryCache = new Map();
 
+async function findAirport(place) {
+  if (typeof place !== "string" || !place.trim()) {
+    return null;
+  }
+
+  if (!process.env.API_KEY) {
+    throw new Error("Ignav API key is not configured.");
+  }
+
+  const query = place.trim();
+  const response = await fetch(
+    `https://ignav.com/api/airports?q=${encodeURIComponent(query)}&limit=20`,
+    {
+      headers: {
+        "X-Api-Key": process.env.API_KEY,
+      },
+    },
+  );
+  const airports = await response.json();
+
+  if (!response.ok) {
+    throw new Error(`Ignav airport lookup failed (${response.status}).`);
+  }
+
+  if (!Array.isArray(airports)) {
+    return null;
+  }
+
+  const exactCode = airports.find(
+    (airport) =>
+      typeof airport.code === "string" &&
+      airport.code.toUpperCase() === query.toUpperCase(),
+  );
+  const airport = exactCode ?? airports.find((item) => item.code);
+
+  if (!airport || typeof airport.code !== "string") {
+    return null;
+  }
+
+  return {
+    code: airport.code.toUpperCase(),
+    country:
+      typeof airport.country === "string" && airport.country
+        ? airport.country
+        : null,
+  };
+}
+
 async function getDestinationCountry(code) {
   if (typeof code !== "string" || !/^[A-Z]{3}$/i.test(code.trim())) {
     return null;
@@ -48,13 +96,32 @@ async function getDestinationCountry(code) {
 // Search flight offers
 OffersControllers.post("/proposedOffers", async (req, res) => {
   try {
+    const originAirport = await findAirport(req.body.origin);
+    const destinationAirport = await findAirport(req.body.destination);
+
+    if (!originAirport) {
+      return res.status(400).json({
+        error: `No airport found for origin "${req.body.origin}".`,
+      });
+    }
+
+    if (!destinationAirport) {
+      return res.status(400).json({
+        error: `No airport found for destination "${req.body.destination}".`,
+      });
+    }
+
     const response = await fetch("https://ignav.com/api/fares/one-way", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-Api-Key": process.env.API_KEY,
       },
-      body: JSON.stringify(req.body),
+      body: JSON.stringify({
+        ...req.body,
+        origin: originAirport.code,
+        destination: destinationAirport.code,
+      }),
     });
 
     const json = await response.json();
@@ -64,13 +131,9 @@ OffersControllers.post("/proposedOffers", async (req, res) => {
       return res.status(response.status).json(json);
     }
 
-    const destinationCountry = await getDestinationCountry(json.destination);
-    const enrichedResponse = {
-      ...json,
-      destination_details: destinationCountry
-        ? { country: destinationCountry }
-        : null,
-    };
+    const destinationCountry = await getDestinationCountry(destinationAirport.code);
+
+    const enrichedResponse = { ...json, destination_details: destinationCountry ? { country: destinationCountry }: null,};
 
     return res.status(200).json(enrichedResponse);
   } catch (error) {

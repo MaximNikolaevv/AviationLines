@@ -3,12 +3,13 @@ export type CabinClass = "economy" | "premium_economy" | "business" | "first";
 export type FlightSearch = {
   origin: string;
   destination: string;
-  departure_date: string;
-  adults: number;
-  cabin_class: CabinClass;
-  market: string;
-  max_stops?: number;
-  max_price?: number;
+  // departure_date: string;
+  // adults: number;
+  // cabin_class: CabinClass;
+  // market: string;
+  // max_stops?: number;
+  // max_price?: number;
+  // currency?: string;
 };
 
 export type DestinationDetails = {
