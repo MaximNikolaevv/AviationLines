@@ -24,13 +24,7 @@ const EMPTY: Result = {
   error: "",
 };
 
-export default function AirportInput({
-  id,
-  label,
-  placeholder,
-  value,
-  onChange,
-}: Props) {
+export default function AirportInput({ id, label, placeholder, value, onChange,}: Props) {
   const [result, setResult] = useState<Result>(EMPTY);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -87,19 +81,7 @@ export default function AirportInput({
     setOpen(false);
   };
 
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === "Escape") setOpen(false);
-    if (airports.length === 0) return;
-
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((active + step + airports.length) % airports.length);
-    } else if (event.key === "Enter") {
-      event.preventDefault(); // Do not submit the form while picking.
-      pick(airports[active]);
-    }
-  };
+ 
 
   return (
     <div className="bf-field bf-autocomplete">
@@ -120,7 +102,6 @@ export default function AirportInput({
           setOpen(true);
         }}
         onBlur={() => setOpen(false)}
-        onKeyDown={onKeyDown}
         required
       />
 
