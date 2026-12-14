@@ -1,13 +1,13 @@
 import "dotenv/config";
 import { randomInt } from "node:crypto"; // Генерира непредвидими шестцифрени кодове.
 import { Router } from "express";
-import AuthService from "../service/AuthService.js";
-import { createToken } from "../JWT/JsWebToken.js";
-import { transporter } from "../Verify-account/nodemailer.js";
+import AuthService from "../backend-part/service/AuthService.js";
+import { createToken } from "../backend-part/JWT/JsWebToken.js";
+import { transporter } from "../backend-part/Verify-account/nodemailer.js";
 import {
   saveVerificationCode,
   verifyCode,
-} from "../Verify-account/verificationCodes.js"; // Използва общото съхранение на кодове в backend-а.
+} from "../backend-part/Verify-account/verificationCodes.js";
 
 const AuthControllers = Router();
 

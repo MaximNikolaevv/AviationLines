@@ -1,35 +1,44 @@
 import { useState } from "react";
-import type { FlightSearch } from "./BrowseFlights";
+import type { FlightOffer, FlightSearch } from "./BrowseFlights";
+
+type FlightSearchResponse = {
+  itineraries?: FlightOffer[];
+  error?: string;
+};
 
 export default function useFlights() {
-  const [offers, setOffers] = useState([]);
+  // null = no successful search yet, [] = searched and found nothing.
+  const [offers, setOffers] = useState<FlightOffer[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const clearResults = () => {
+    setOffers(null);
+    setError("");
+  };
+
   const searchFlights = async (searchData: FlightSearch) => {
+    clearResults();
+
     if (
-      !searchData.origin.trim() ||
-      !searchData.destination.trim() ||
-      !searchData.departure_date.trim()
+      !searchData.origin ||
+      !searchData.destination ||
+      !searchData.departure_date
     ) {
-      setError("Please enter origin, destination and departure date.");
+      setError(
+        "Choose origin and destination from the suggestions and pick a date.",
+      );
       return;
     }
 
-    if (
-      searchData.origin.trim().toUpperCase() ===
-      searchData.destination.trim().toUpperCase()
-    ) {
+    if (searchData.origin === searchData.destination) {
       setError("Origin and destination must be different.");
       return;
     }
 
     try {
       setLoading(true);
-      setError("");
 
-      const searchParams = searchData;
-      console.log("Searching flights with params:", searchParams);
       const response = await fetch("/offers/proposedOffers", {
         method: "POST",
         headers: {
@@ -38,14 +47,13 @@ export default function useFlights() {
         body: JSON.stringify(searchData),
       });
 
-      const data = await response.json();
+      const data = (await response.json()) as FlightSearchResponse;
 
       if (!response.ok) {
-        throw new Error(data.error || "Failed to fetch flights");
+        throw new Error(data.error ?? "Failed to fetch flights");
       }
 
-      setOffers(Array.isArray(data) ? data : (data.itineraries ?? []));
-      console.log("Fetched flight offers:", data);
+      setOffers(data.itineraries ?? []);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Something went wrong");
     } finally {
@@ -58,5 +66,6 @@ export default function useFlights() {
     loading,
     error,
     searchFlights,
+    clearResults,
   };
 }

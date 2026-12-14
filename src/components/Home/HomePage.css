@@ -18,3 +18,76 @@ body,
 	height: 100%;
 	min-height: 420px;
 }
+
+#main-content:has(.home-map) {
+	display: flex;
+	flex-direction: column;
+	height: calc(100vh - 72px);
+	min-height: 520px;
+	padding: 14px 18px 18px;
+	overflow: hidden;
+}
+
+.home-map {
+	position: relative;
+	flex: 1 1 auto;
+	width: 100%;
+	height: auto;
+	min-height: 360px;
+	border: 1px solid rgba(166, 194, 222, 0.2);
+	border-radius: 22px;
+	overflow: hidden;
+	background: #0b1b2b;
+	box-shadow:
+		0 24px 70px rgba(0, 0, 0, 0.34),
+		0 0 0 1px rgba(255, 255, 255, 0.025) inset;
+}
+
+.home-map .leaflet-tile-pane {
+	filter: saturate(0.72) brightness(0.82);
+}
+
+.home-map .leaflet-control-zoom {
+	overflow: hidden;
+	border: 1px solid rgba(166, 194, 222, 0.2) !important;
+	border-radius: 12px !important;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+}
+
+.home-map .leaflet-control-zoom a {
+	width: 36px !important;
+	height: 36px !important;
+	color: #e8f3fb !important;
+	background: rgba(8, 24, 40, 0.92) !important;
+	border-color: rgba(166, 194, 222, 0.14) !important;
+	line-height: 34px !important;
+}
+
+.home-map .leaflet-control-zoom a:hover {
+	color: #061b1b !important;
+	background: #61e6d0 !important;
+}
+
+.home-map .leaflet-control-attribution {
+	padding: 4px 8px;
+	color: #b6c6d2;
+	background: rgba(7, 19, 33, 0.78);
+	border-radius: 8px 0 0 0;
+	backdrop-filter: blur(8px);
+}
+
+.home-map .leaflet-control-attribution a {
+	color: #83dccc;
+}
+
+@media (max-width: 640px) {
+	#main-content:has(.home-map) {
+		height: calc(100vh - 112px);
+		min-height: 420px;
+		padding: 10px;
+	}
+
+	.home-map {
+		border-radius: 16px;
+	}
+}

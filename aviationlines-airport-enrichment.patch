@@ -1,0 +1,226 @@
+diff --git a/backend-part/Controllers/offersControllers.js b/backend-part/Controllers/offersControllers.js
+--- a/backend-part/Controllers/offersControllers.js
++++ b/backend-part/Controllers/offersControllers.js
+@@ -1,4 +1,5 @@
+ import { Router } from "express";
++import { enrichIgnavResponse } from "../service/flightEnrichment.js";
+
+ const OffersControllers = Router();
+
+@@ -28,5 +29,5 @@
+       return res.status(response.status).json(json);
+     }
+
+-    return res.status(200).json(json);
++    return res.status(200).json(enrichIgnavResponse(json));
+   } catch (error) {
+     console.error("Offers controller error:", error);
+
+diff --git a/backend-part/service/airportService.js b/backend-part/service/airportService.js
+new file mode 100644
+--- /dev/null
++++ b/backend-part/service/airportService.js
+@@ -0,0 +1,130 @@
++import { existsSync, readFileSync } from "node:fs";
++import { dirname, resolve } from "node:path";
++import { fileURLToPath } from "node:url";
++
++const currentDirectory = dirname(fileURLToPath(import.meta.url));
++const airportsCsvPath = resolve(currentDirectory, "../data/airports.csv");
++
++// Small CSV parser that supports quoted values, commas inside quotes,
++// escaped quotes and line breaks inside quoted fields.
++function parseCsv(content) {
++  const rows = [];
++  let row = [];
++  let field = "";
++  let insideQuotes = false;
++
++  for (let index = 0; index < content.length; index += 1) {
++    const character = content[index];
++
++    if (insideQuotes) {
++      if (character === '"' && content[index + 1] === '"') {
++        field += '"';
++        index += 1;
++      } else if (character === '"') {
++        insideQuotes = false;
++      } else {
++        field += character;
++      }
++
++      continue;
++    }
++
++    if (character === '"' && field.length === 0) {
++      insideQuotes = true;
++    } else if (character === ",") {
++      row.push(field);
++      field = "";
++    } else if (character === "\n") {
++      row.push(field);
++      rows.push(row);
++      row = [];
++      field = "";
++    } else if (character !== "\r") {
++      field += character;
++    }
++  }
++
++  if (field.length > 0 || row.length > 0) {
++    row.push(field);
++    rows.push(row);
++  }
++
++  return rows;
++}
++
++function loadAirports() {
++  if (!existsSync(airportsCsvPath)) {
++    console.warn(
++      `Airport dataset not found at ${airportsCsvPath}. Airport enrichment is disabled until airports.csv is added.`,
++    );
++    return new Map();
++  }
++
++  const csvContent = readFileSync(airportsCsvPath, "utf-8").replace(/^\uFEFF/, "");
++  const rows = parseCsv(csvContent);
++
++  if (rows.length < 2) {
++    console.warn("Airport dataset is empty.");
++    return new Map();
++  }
++
++  const headers = rows.shift().map((header) => header.trim());
++  const iataIndex = headers.indexOf("iata_code");
++  const municipalityIndex = headers.indexOf("municipality");
++  const countryIndex = headers.indexOf("iso_country");
++
++  if (iataIndex === -1 || municipalityIndex === -1 || countryIndex === -1) {
++    throw new Error(
++      "Invalid airports.csv. Required columns: iata_code, municipality, iso_country.",
++    );
++  }
++
++  const airports = new Map();
++
++  for (const values of rows) {
++    const iataCode = values[iataIndex]?.trim().toUpperCase();
++    const municipality = values[municipalityIndex]?.trim() || null;
++    const countryCode = values[countryIndex]?.trim().toUpperCase();
++
++    if (!/^[A-Z]{3}$/.test(iataCode ?? "")) continue;
++    if (!/^[A-Z]{2}$/.test(countryCode ?? "")) continue;
++
++    // Keep the first matching IATA record if the source contains duplicates.
++    if (!airports.has(iataCode)) {
++      airports.set(iataCode, {
++        iataCode,
++        municipality,
++        countryCode,
++      });
++    }
++  }
++
++  console.log(`Loaded ${airports.size} airports from OurAirports.`);
++  return airports;
++}
++
++// The CSV is read once when this module is loaded, not on every API request.
++const airportMap = loadAirports();
++
++const countryNames = new Intl.DisplayNames(["en"], {
++  type: "region",
++});
++
++export function getAirportDetails(code) {
++  if (typeof code !== "string" || !code.trim()) {
++    return null;
++  }
++
++  const airport = airportMap.get(code.trim().toUpperCase());
++
++  if (!airport) {
++    return null;
++  }
++
++  return {
++    iataCode: airport.iataCode,
++    city: airport.municipality,
++    countryCode: airport.countryCode,
++    country: countryNames.of(airport.countryCode) ?? airport.countryCode,
++  };
++}
+diff --git a/backend-part/service/flightEnrichment.js b/backend-part/service/flightEnrichment.js
+new file mode 100644
+--- /dev/null
++++ b/backend-part/service/flightEnrichment.js
+@@ -0,0 +1,50 @@
++import { getAirportDetails } from "./airportService.js";
++
++function enrichSegment(segment) {
++  if (!segment || typeof segment !== "object") {
++    return segment;
++  }
++
++  return {
++    ...segment,
++    departure_details: getAirportDetails(segment.departure_airport),
++    arrival_details: getAirportDetails(segment.arrival_airport),
++  };
++}
++
++export function enrichIgnavResponse(flight) {
++  if (!flight || typeof flight !== "object" || Array.isArray(flight)) {
++    return flight;
++  }
++
++  const itineraries = Array.isArray(flight.itineraries)
++    ? flight.itineraries
++    : [];
++
++  return {
++    ...flight,
++    origin_details: getAirportDetails(flight.origin),
++    destination_details: getAirportDetails(flight.destination),
++    itineraries: itineraries.map((itinerary) => {
++      if (!itinerary || typeof itinerary !== "object") {
++        return itinerary;
++      }
++
++      const outbound = itinerary.outbound;
++
++      if (!outbound || typeof outbound !== "object") {
++        return itinerary;
++      }
++
++      return {
++        ...itinerary,
++        outbound: {
++          ...outbound,
++          ...(Array.isArray(outbound.segments)
++            ? { segments: outbound.segments.map(enrichSegment) }
++            : {}),
++        },
++      };
++    }),
++  };
++}
+diff --git a/backend-part/data/README.md b/backend-part/data/README.md
+new file mode 100644
+--- /dev/null
++++ b/backend-part/data/README.md
+@@ -0,0 +1,13 @@
++# OurAirports dataset
++
++1. Download the `airports.csv` file from https://ourairports.com/data/.
++2. Place the downloaded file in this directory:
++   `backend-part/data/airports.csv`
++3. Keep the original CSV headers. The backend reads these columns:
++   - `iata_code`
++   - `municipality`
++   - `iso_country`
++
++The CSV is intentionally not committed here. Add the file locally (or provide it as part of your deployment assets). The backend logs a warning and continues running if the file is missing; airport details will be `null` until the dataset is added.
++
++See the OurAirports website for the current dataset and its data-use information.
