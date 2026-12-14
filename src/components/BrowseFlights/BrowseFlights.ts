@@ -3,17 +3,24 @@ export type CabinClass = "economy" | "premium_economy" | "business" | "first";
 export type FlightSearch = {
   origin: string;
   destination: string;
-  // departure_date: string;
-  // adults: number;
-  // cabin_class: CabinClass;
-  // market: string;
-  // max_stops?: number;
-  // max_price?: number;
-  // currency?: string;
+  departure_date: string;
+  adults: number;
+  cabin_class: CabinClass;
+  max_stops?: number;
+  max_price?: number;
 };
 
-export type DestinationDetails = {
-  country: string;
+export type Airport = {
+  code: string;
+  name: string;
+  city: string;
+  country: string; // Two-letter code, e.g. "DE"
+};
+
+// What one airport field holds: the typed text and the picked airport.
+export type AirportChoice = {
+  text: string;
+  airport: Airport | null;
 };
 
 export type ProposedFlight = {
@@ -42,4 +49,4 @@ export type FlightOffer = {
     }>;
   };
   [key: string]: unknown;
-}
+};

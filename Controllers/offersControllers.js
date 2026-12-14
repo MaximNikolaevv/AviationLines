@@ -1,159 +1,152 @@
 import { Router } from "express";
+import {
+  matchCountry,
+  normalize,
+} from "../backend-part/service/locationSearch.js";
 
 const OffersControllers = Router();
-const destinationCountryCache = new Map();
 
-async function findAirport(place) {
-  if (typeof place !== "string" || !place.trim()) {
-    return null;
+const UNSPLASH_UTM = "utm_source=aviationlines&utm_medium=referral";
+const CABIN_CLASSES = ["economy", "premium_economy", "business", "first"];
+const airportCache = new Map();
+const AIRPORT_CACHE_LIMIT = 500;
+
+async function searchAirports(query) {
+  const key = normalize(query);
+  if (airportCache.has(key)) return airportCache.get(key);
+
+  const params = new URLSearchParams({ q: query, limit: "20" });
+  const response = await fetch(`https://ignav.com/api/airports?${params}`, {
+    headers: { "X-Api-Key": process.env.API_KEY },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Ignav airport search failed (${response.status}).`);
+  }
+
+  const airports = await response.json();
+
+  if (airportCache.size >= AIRPORT_CACHE_LIMIT) {
+    airportCache.delete(airportCache.keys().next().value);
+  }
+  airportCache.set(key, airports);
+
+  return airports;
+}
+
+OffersControllers.get("/airports", async (req, res) => {
+  const query = typeof req.query.q === "string" ? req.query.q.trim() : "";
+
+  if (query.length < 3 || query.length > 60) {
+    return res.status(400).json({ error: "Type between 3 and 60 characters." });
   }
 
   if (!process.env.API_KEY) {
-    throw new Error("Ignav API key is not configured.");
+    return res.status(500).json({ error: "Ignav API key is not configured." });
   }
 
-  const query = place.trim();
-  const response = await fetch(
-    `https://ignav.com/api/airports?q=${encodeURIComponent(query)}&limit=20`,
-    {
-      headers: {
-        "X-Api-Key": process.env.API_KEY,
-      },
-    },
-  );
-  const airports = await response.json();
+  try {
+    const country = matchCountry(query);
+    const terms = country?.exact
+      ? [country.name]
+      : [query, ...(country ? [country.name] : [])];
+    const results = await Promise.all(terms.map(searchAirports));
+    const unique = new Map(results.flat().map((item) => [item.code, item]));
 
-  if (!response.ok) {
-    throw new Error(`Ignav airport lookup failed (${response.status}).`);
+    return res.status(200).json({
+      airports: [...unique.values()],
+      matchedCountry: country?.name ?? null,
+    });
+  } catch (error) {
+    console.error("Airport search error:", error);
+    return res.status(502).json({ error: "Could not search airports." });
   }
+});
 
-  if (!Array.isArray(airports)) {
-    return null;
-  }
+function toFareRequest(body = {}) {
+  const {
+    origin,
+    destination,
+    departure_date,
+    adults,
+    cabin_class,
+    max_stops,
+    max_price,
+  } = body;
 
-  const exactCode = airports.find(
-    (airport) =>
-      typeof airport.code === "string" &&
-      airport.code.toUpperCase() === query.toUpperCase(),
-  );
-  const airport = exactCode ?? airports.find((item) => item.code);
+  const isCode = (value) =>
+    typeof value === "string" && /^[A-Z]{3}$/.test(value);
+  const isIntegerBetween = (value, min, max) =>
+    Number.isInteger(value) && value >= min && value <= max;
 
-  if (!airport || typeof airport.code !== "string") {
-    return null;
-  }
+  const isValid =
+    isCode(origin) &&
+    isCode(destination) &&
+    origin !== destination &&
+    typeof departure_date === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(departure_date) &&
+    isIntegerBetween(adults, 1, 9) &&
+    CABIN_CLASSES.includes(cabin_class) &&
+    (max_stops === undefined || isIntegerBetween(max_stops, 0, 2)) &&
+    (max_price === undefined || isIntegerBetween(max_price, 0, 1_000_000));
+
+  if (!isValid) return null;
 
   return {
-    code: airport.code.toUpperCase(),
-    country:
-      typeof airport.country === "string" && airport.country
-        ? airport.country
-        : null,
+    origin,
+    destination,
+    departure_date,
+    adults,
+    cabin_class,
+    max_stops,
+    max_price,
+    market: "BG",
   };
 }
 
-async function getDestinationCountry(code) {
-  if (typeof code !== "string" || !/^[A-Z]{3}$/i.test(code.trim())) {
-    return null;
-  }
+OffersControllers.post("/proposedOffers", async (req, res) => {
+  const fareRequest = toFareRequest(req.body);
 
-  const iataCode = code.trim().toUpperCase();
-  const cachedCountry = destinationCountryCache.get(iataCode);
-
-  if (cachedCountry) {
-    return cachedCountry;
+  if (!fareRequest) {
+    return res.status(400).json({ error: "Invalid search parameters." });
   }
 
   if (!process.env.API_KEY) {
-    throw new Error("Ignav API key is not configured.");
+    return res.status(500).json({ error: "Ignav API key is not configured." });
   }
 
-  const response = await fetch(
-    `https://ignav.com/api/airports?q=${encodeURIComponent(iataCode)}&limit=20`,
-    {
-      headers: {
-        "X-Api-Key": process.env.API_KEY,
-      },
-    },
-  );
-  const airports = await response.json();
-
-  if (!response.ok) {
-    throw new Error(`Ignav airport lookup failed (${response.status}).`);
-  }
-
-  const airport = Array.isArray(airports)
-    ? airports.find((item) => item.code?.toUpperCase() === iataCode)
-    : null;
-
-  if (!airport || typeof airport.country !== "string" || !airport.country) {
-    return null;
-  }
-
-  destinationCountryCache.set(iataCode, airport.country);
-  return airport.country;
-}
-
-// Search flight offers
-OffersControllers.post("/proposedOffers", async (req, res) => {
   try {
-    const originAirport = await findAirport(req.body.origin);
-    const destinationAirport = await findAirport(req.body.destination);
-
-    if (!originAirport) {
-      return res.status(400).json({
-        error: `No airport found for origin "${req.body.origin}".`,
-      });
-    }
-
-    if (!destinationAirport) {
-      return res.status(400).json({
-        error: `No airport found for destination "${req.body.destination}".`,
-      });
-    }
-
     const response = await fetch("https://ignav.com/api/fares/one-way", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-Api-Key": process.env.API_KEY,
       },
-      body: JSON.stringify({
-        ...req.body,
-        origin: originAirport.code,
-        destination: destinationAirport.code,
-      }),
+      body: JSON.stringify(fareRequest),
     });
 
     const json = await response.json();
 
     if (!response.ok) {
       console.error("Ignav error:", response.status, json);
-      return res.status(response.status).json(json);
+      return res.status(response.status).json({
+        error: json.error?.message ?? "The flight search failed.",
+      });
     }
 
-    const destinationCountry = await getDestinationCountry(destinationAirport.code);
-
-    const enrichedResponse = { ...json, destination_details: destinationCountry ? { country: destinationCountry }: null,};
-
-    return res.status(200).json(enrichedResponse);
+    return res.status(200).json(json);
   } catch (error) {
     console.error("Offers controller error:", error);
-
-    return res.status(500).json({
-      error: "Internal server error",
-    });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
-// Get destination country image
 OffersControllers.get("/country/:country", async (req, res) => {
   try {
     const country = req.params.country;
 
     if (!country) {
-      return res.status(400).json({
-        message: "Country name is required.",
-      });
+      return res.status(400).json({ message: "Country name is required." });
     }
 
     if (!process.env.UNSPLASH_ACCESS_KEY) {
@@ -190,15 +183,12 @@ OffersControllers.get("/country/:country", async (req, res) => {
       image: photo.urls.regular,
       country,
       photographer: photo.user.name,
-      photographerUrl: photo.user.links.html,
-      photoUrl: photo.links.html,
+      photographerUrl: `${photo.user.links.html}?${UNSPLASH_UTM}`,
+      photoUrl: `${photo.links.html}?${UNSPLASH_UTM}`,
     });
   } catch (error) {
     console.error("Country image controller error:", error);
-
-    return res.status(500).json({
-      message: "Internal server error.",
-    });
+    return res.status(500).json({ message: "Internal server error." });
   }
 });
 

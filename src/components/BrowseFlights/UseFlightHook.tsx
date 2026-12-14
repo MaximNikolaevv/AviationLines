@@ -1,49 +1,43 @@
 import { useState } from "react";
-import type {
-  DestinationDetails,
-  FlightOffer,
-  FlightSearch,
-} from "./BrowseFlights";
+import type { FlightOffer, FlightSearch } from "./BrowseFlights";
 
 type FlightSearchResponse = {
   itineraries?: FlightOffer[];
-  destination_details?: DestinationDetails | null;
   error?: string;
 };
 
 export default function useFlights() {
-  const [offers, setOffers] = useState<FlightOffer[]>([]);
+  // null = no successful search yet, [] = searched and found nothing.
+  const [offers, setOffers] = useState<FlightOffer[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [hasSearched, setHasSearched] = useState(false);
-  const [destinationDetails, setDestinationDetails] =
-    useState<DestinationDetails | null>(null);
+
+  const clearResults = () => {
+    setOffers(null);
+    setError("");
+  };
 
   const searchFlights = async (searchData: FlightSearch) => {
-    setOffers([]);
-    setDestinationDetails(null);
-    setHasSearched(false);
+    clearResults();
 
     if (
-      !searchData.origin.trim() ||
-      !searchData.destination.trim() ||
-      
+      !searchData.origin ||
+      !searchData.destination ||
+      !searchData.departure_date
     ) {
-      setError("Please enter origin, destination and departure date.");
+      setError(
+        "Choose origin and destination from the suggestions and pick a date.",
+      );
       return;
     }
 
-    if (
-      searchData.origin.trim().toUpperCase() ===
-      searchData.destination.trim().toUpperCase()
-    ) {
+    if (searchData.origin === searchData.destination) {
       setError("Origin and destination must be different.");
       return;
     }
 
     try {
       setLoading(true);
-      setError("");
 
       const response = await fetch("/offers/proposedOffers", {
         method: "POST",
@@ -60,8 +54,6 @@ export default function useFlights() {
       }
 
       setOffers(data.itineraries ?? []);
-      setDestinationDetails(data.destination_details ?? null);
-      setHasSearched(true);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Something went wrong");
     } finally {
@@ -71,10 +63,9 @@ export default function useFlights() {
 
   return {
     offers,
-    destinationDetails,
-    hasSearched,
     loading,
     error,
     searchFlights,
+    clearResults,
   };
 }
