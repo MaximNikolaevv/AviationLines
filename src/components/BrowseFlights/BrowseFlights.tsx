@@ -2,9 +2,8 @@ import { useState } from "react";
 import "./BrowseFlights.css";
 import type { AirportChoice, CabinClass } from "./BrowseFlights.ts";
 import useFlights from "./UseFlightHook.tsx";
-import CountryImage from "./CountryImage/CountryImage.tsx";
+import CityImage from "./CityImage/CityImage.tsx";
 import AirportInput from "./AirportInput.tsx";
-import AirportInfo from "./AirportInfo.tsx";
 import FlightResults from "./FlightResults.tsx";
 import countryName from "./countryName.ts";
 
@@ -205,17 +204,6 @@ export default function BrowseFlights() {
         </div>
       </form>
 
-      {(origin.airport || destination.airport) && (
-        <div className="bf-airports">
-          {origin.airport && (
-            <AirportInfo title="From" airport={origin.airport} />
-          )}
-          {destination.airport && (
-            <AirportInfo title="To" airport={destination.airport} />
-          )}
-        </div>
-      )}
-
       {error && <p role="alert">{error}</p>}
 
       <section aria-live="polite">
@@ -224,8 +212,8 @@ export default function BrowseFlights() {
             <div className="bf-destination-image">
               <h2>Explore destination</h2>
 
-              <CountryImage
-                destinationCountry={countryName(searched.airport.country)}
+              <CityImage
+                destinationCountry={countryName(searched.airport.city)}
               />
             </div>
 
