@@ -16,6 +16,7 @@ export default function BrowseFlights() {
   // The destination of the last search, so typing does not change the results.
   const [searched, setSearched] = useState(NO_AIRPORT);
   const [departureDate, setDepartureDate] = useState("");
+  const [returnDate, setReturnDate] = useState("");
   const [cabinClass, setCabinClass] = useState<CabinClass>("economy");
   const [adults, setAdults] = useState(1);
   const [maxStops, setMaxStops] = useState("");
@@ -34,6 +35,7 @@ export default function BrowseFlights() {
       origin: origin.airport?.code ?? "",
       destination: destination.airport?.code ?? "",
       departure_date: departureDate,
+      ...(returnDate !== "" && { return_date: returnDate }),
       adults,
       cabin_class: cabinClass,
       ...(maxStops !== "" && {
@@ -50,6 +52,7 @@ export default function BrowseFlights() {
     setDestination(NO_AIRPORT);
     clearResults();
     setDepartureDate("");
+    setReturnDate("");
     setCabinClass("economy");
     setAdults(1);
     setMaxStops("");
@@ -98,8 +101,27 @@ export default function BrowseFlights() {
                 type="date"
                 min={today}
                 value={departureDate}
-                onChange={(event) => setDepartureDate(event.target.value)}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setDepartureDate(next);
+                  // A return before the new departure would be invalid.
+                  if (returnDate && next && returnDate < next) {
+                    setReturnDate("");
+                  }
+                }}
                 required
+              />
+            </div>
+
+            <div className="bf-field">
+              <label htmlFor="return-date">Return date (optional)</label>
+              <input
+                id="return-date"
+                name="returnDate"
+                type="date"
+                min={departureDate || today}
+                value={returnDate}
+                onChange={(event) => setReturnDate(event.target.value)}
               />
             </div>
 

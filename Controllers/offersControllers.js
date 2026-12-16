@@ -68,6 +68,7 @@ function toFareRequest(body = {}) {
     origin,
     destination,
     departure_date,
+    return_date,
     adults,
     cabin_class,
     max_stops,
@@ -79,12 +80,21 @@ function toFareRequest(body = {}) {
   const isIntegerBetween = (value, min, max) =>
     Number.isInteger(value) && value >= min && value <= max;
 
+  const isDate = (value) =>
+    typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+  // An empty or missing return date means a one-way search.
+  const hasReturnDate =
+    return_date !== undefined && return_date !== null && return_date !== "";
+
   const isValid =
     isCode(origin) &&
     isCode(destination) &&
     origin !== destination &&
-    typeof departure_date === "string" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(departure_date) &&
+    isDate(departure_date) &&
+    // ISO dates (YYYY-MM-DD) compare correctly as plain strings.
+    (!hasReturnDate ||
+      (isDate(return_date) && return_date >= departure_date)) &&
     isIntegerBetween(adults, 1, 9) &&
     CABIN_CLASSES.includes(cabin_class) &&
     (max_stops === undefined || isIntegerBetween(max_stops, 0, 2)) &&
@@ -96,6 +106,8 @@ function toFareRequest(body = {}) {
     origin,
     destination,
     departure_date,
+    // undefined is dropped by JSON.stringify, so one-way bodies stay unchanged.
+    return_date: hasReturnDate ? return_date : undefined,
     adults,
     cabin_class,
     max_stops,
@@ -116,7 +128,9 @@ OffersControllers.post("/proposedOffers", async (req, res) => {
   }
 
   try {
-    const response = await fetch("https://ignav.com/api/fares/one-way", {
+    const fareType = fareRequest.return_date ? "round-trip" : "one-way";
+
+    const response = await fetch(`https://ignav.com/api/fares/${fareType}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

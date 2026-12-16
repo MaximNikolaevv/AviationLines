@@ -1160,7 +1160,7 @@ background img .bf-page *,
 
   grid-template-columns:
     minmax(0, 1.35fr) minmax(0, 1.35fr) minmax(0, 1fr)
-    minmax(0, 1fr) minmax(0, 0.7fr);
+    minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr);
   gap: 14px;
 }
 
@@ -1643,4 +1643,19 @@ background img .bf-page *,
   .bf-page .bf-offers-list {
     padding: 12px;
   }
+}
+/* Round-trip cards: small label above each direction. */
+.bf-leg-label {
+  margin: 0 0 8px;
+  color: var(--bf-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bf-leg + .bf-leg-label {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--bf-line);
 }
