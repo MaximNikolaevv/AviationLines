@@ -1107,3 +1107,540 @@ background img .bf-page *,
 .bf-airport dd {
   margin: 0;
 }
+
+/* =========================================
+   DARK SEARCH BAR, DESTINATION HERO AND OFFERS
+   (appended last on purpose: it overrides the earlier rules)
+========================================= */
+
+.bf-page {
+  --bf-bar: #0f1b2f;
+  --bf-bar-soft: #14243d;
+  --bf-accent: #61e6d0;
+  --bf-line: rgba(148, 174, 210, 0.22);
+}
+
+/* ---- Search bar: one dark rounded container ---- */
+
+.bf-page form {
+  padding: 26px 22px 22px;
+  background: var(--bf-bar);
+  border: 1px solid var(--bf-border);
+  border-radius: 20px;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.35);
+}
+
+.bf-page .bf-filters {
+  gap: 20px;
+}
+
+/* The two panels lose their own card look; the container is the card. */
+.bf-page .bf-basic-panel,
+.bf-page .bf-specific-panel {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Hidden visually, still read by screen readers. */
+.bf-page .bf-basic-panel legend,
+.bf-page .bf-basic-panel .bf-panel-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.bf-page .bf-basic-panel {
+  --bf-label-bg: var(--bf-bar);
+
+  grid-template-columns:
+    minmax(0, 1.35fr) minmax(0, 1.35fr) minmax(0, 1fr)
+    minmax(0, 1fr) minmax(0, 0.7fr);
+  gap: 14px;
+}
+
+/* Fields: outlined, with the label sitting on the border. */
+.bf-page .bf-field {
+  position: relative;
+}
+
+.bf-page .bf-field label {
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  left: 12px;
+  padding: 0 6px;
+  color: #c9d6e8;
+  background: var(--bf-label-bg, var(--bf-bar));
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.bf-page .bf-field input,
+.bf-page .bf-field select {
+  min-height: 50px;
+  background: transparent;
+  border: 1px solid rgba(148, 174, 210, 0.38);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bf-page .bf-field input:hover,
+.bf-page .bf-field select:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.bf-page .bf-field input:focus,
+.bf-page .bf-field select:focus {
+  border-color: var(--bf-accent);
+  box-shadow: 0 0 0 3px rgba(97, 230, 208, 0.18);
+}
+
+.bf-page .bf-field select option {
+  color: #f1f5fb;
+  background: #1b2a46;
+}
+
+/* ---- Filters: a slightly lighter band under the search fields ---- */
+
+.bf-page .bf-specific-panel {
+  --bf-label-bg: var(--bf-bar-soft);
+
+  padding: 20px 18px 18px;
+  background: var(--bf-bar-soft);
+  border: 1px solid var(--bf-border);
+  border-radius: 14px;
+  gap: 14px 16px;
+}
+
+.bf-page .bf-specific-panel legend {
+  padding: 0 8px;
+  color: #72e4d1;
+}
+
+.bf-page .bf-specific-panel .bf-panel-hint {
+  margin: 0;
+}
+
+/* ---- Buttons row: only shape and size change, colors stay as they were ---- */
+
+.bf-page .bf-actions {
+  align-items: center;
+  margin-top: 22px;
+}
+
+.bf-page .bf-btn-filter,
+.bf-page .bf-btn-ghost {
+  min-height: 44px;
+  border-radius: 30px;
+}
+
+.bf-page .bf-btn-primary {
+  min-height: 52px;
+  padding: 0 40px;
+  border-radius: 30px;
+  font-size: 15px;
+}
+
+/* ---- Destination card: photo background, city, country and the offers bar ---- */
+
+.bf-page .bf-destination {
+  margin: 24px 0 18px;
+  overflow: hidden;
+  background: var(--bf-bar);
+  border: 1px solid var(--bf-border);
+  border-radius: 20px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+}
+
+/* The hero and the offers bar share one grid cell, so the bar floats over the photo. */
+.bf-page .bf-destination-top {
+  display: grid;
+}
+
+.bf-page .bf-destination-top > * {
+  grid-area: 1 / 1;
+}
+
+.bf-page .bf-destination-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 580px;
+  margin: 0;
+  padding: 36px 36px 120px;
+  background: #10243a;
+}
+
+.bf-page .bf-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Darkens the photo so the white title stays readable on any picture. */
+.bf-page .bf-destination-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 19, 33, 0.88),
+      rgba(7, 19, 33, 0.4) 55%,
+      transparent
+    ),
+    linear-gradient(0deg, rgba(7, 19, 33, 0.55), transparent 45%);
+}
+
+.bf-page .bf-hero-title {
+  position: relative;
+  z-index: 1;
+}
+
+.bf-page .bf-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  color: var(--bf-accent);
+  background: rgba(97, 230, 208, 0.14);
+  border: 1px solid rgba(97, 230, 208, 0.35);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bf-page .bf-hero-badge svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.bf-page section .bf-hero-title h2 {
+  margin: 18px 0 10px;
+  color: #fff;
+  font-size: clamp(42px, 7vw, 76px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.bf-page .bf-hero-country {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #e6eef9;
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 500;
+}
+
+.bf-page .bf-flag {
+  width: 28px;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+/* Unsplash requires the photographer credit to stay visible. */
+.bf-page .bf-hero-credit {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 16px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11px;
+}
+
+.bf-page .bf-hero-credit a {
+  color: #fff;
+}
+
+/* ---- The bar over the photo: opens and closes the offers ---- */
+
+.bf-page .bf-offers-toggle {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  align-self: end;
+  justify-self: stretch;
+  gap: 16px;
+  margin: 16px;
+  padding: 14px 20px;
+  color: inherit;
+  background: rgba(8, 20, 36, 0.82);
+  border: 1px solid var(--bf-border);
+  border-radius: 16px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.bf-page .bf-offers-toggle:hover {
+  border-color: rgba(97, 230, 208, 0.5);
+}
+
+.bf-page .bf-offers-toggle:focus-visible {
+  outline: 2px solid var(--bf-accent);
+  outline-offset: 2px;
+}
+
+.bf-page .bf-offers-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--bf-accent);
+  background: rgba(97, 230, 208, 0.12);
+  border: 1px solid rgba(97, 230, 208, 0.3);
+  border-radius: 12px;
+}
+
+.bf-page .bf-offers-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.bf-page .bf-offers-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bf-page .bf-offers-text strong {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.bf-page .bf-offers-text small {
+  color: var(--bf-muted);
+  font-size: 13px;
+}
+
+.bf-page .bf-offers-chevron {
+  margin-left: auto;
+  color: var(--bf-accent);
+  font-size: 22px;
+  transition: transform 0.2s ease;
+}
+
+.bf-page .bf-offers-toggle[aria-expanded="true"] .bf-offers-chevron {
+  transform: rotate(180deg);
+}
+
+.bf-page .bf-offers-list {
+  padding: 18px;
+  border-top: 1px solid var(--bf-border);
+}
+
+.bf-page .bf-offers-list[hidden] {
+  display: none;
+}
+
+.bf-page .bf-offers-list > p {
+  margin: 0;
+}
+
+/* ---- Offer cards: dark, price on the right ---- */
+
+.bf-page .bf-results {
+  gap: 12px;
+}
+
+.bf-page .bf-card {
+  grid-template-columns: minmax(0, 1fr) 210px;
+  background: var(--bf-bar-soft);
+  border: 1px solid var(--bf-border);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.bf-page .bf-card:hover {
+  border-color: rgba(97, 230, 208, 0.45);
+}
+
+.bf-page .bf-card-info {
+  padding: 22px 26px;
+}
+
+.bf-page .bf-point strong {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.bf-page .bf-line {
+  background: rgba(148, 174, 210, 0.4);
+}
+
+.bf-page .bf-line.has-stops::after {
+  background: var(--bf-accent);
+}
+
+.bf-page .bf-carrier {
+  font-weight: 700;
+}
+
+.bf-page .bf-card-price {
+  border-left: 1px dashed var(--bf-line);
+}
+
+.bf-page .bf-price {
+  font-size: 30px;
+}
+
+.bf-page .bf-price-note {
+  color: #ffcf8a;
+}
+
+/* ---- Offer details (native <details>, no extra state) ---- */
+
+.bf-page .bf-details {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--bf-line);
+}
+
+.bf-page .bf-details summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 26px;
+  color: #72e4d1;
+  font-size: 13px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.bf-page .bf-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.bf-page .bf-details summary::after {
+  content: "⌄";
+  transition: transform 0.2s ease;
+}
+
+.bf-page .bf-details[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.bf-page .bf-details summary:hover {
+  background: rgba(97, 230, 208, 0.07);
+  border-radius: 0 0 16px 16px;
+}
+
+.bf-page .bf-segments {
+  margin: 0;
+  padding: 0 26px 18px;
+  list-style: none;
+}
+
+.bf-page .bf-segments p {
+  margin: 0;
+}
+
+.bf-page .bf-segment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.bf-page .bf-segment-flight {
+  margin-left: auto;
+  padding: 3px 10px;
+  color: #72e4d1;
+  background: rgba(97, 230, 208, 0.12);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bf-page .bf-layover {
+  margin: 2px 0;
+  padding: 8px 12px;
+  color: #ffcf8a;
+  background: rgba(255, 183, 77, 0.12);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---- Responsive (same specificity as above, so these come last) ---- */
+
+@media (max-width: 1000px) {
+  .bf-page .bf-basic-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .bf-page .bf-basic-panel,
+  .bf-page .bf-specific-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .bf-page .bf-card {
+    grid-template-columns: 1fr;
+  }
+
+  .bf-page .bf-card-price {
+    border-top: 1px dashed var(--bf-line);
+    border-left: 0;
+  }
+
+  .bf-page .bf-destination-hero {
+    min-height: 460px;
+    padding: 24px 24px 110px;
+  }
+}
+
+@media (max-width: 520px) {
+  .bf-page form {
+    padding: 22px 14px 16px;
+  }
+
+  .bf-page .bf-basic-panel,
+  .bf-page .bf-specific-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bf-page .bf-card-info,
+  .bf-page .bf-details summary {
+    padding-inline: 16px;
+  }
+
+  .bf-page .bf-segments {
+    padding-inline: 16px;
+  }
+
+  .bf-page .bf-offers-toggle {
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .bf-page .bf-offers-list {
+    padding: 12px;
+  }
+}

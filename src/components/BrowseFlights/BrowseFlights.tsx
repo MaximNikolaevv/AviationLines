@@ -21,6 +21,7 @@ export default function BrowseFlights() {
   const [maxStops, setMaxStops] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [offersOpen, setOffersOpen] = useState(true);
 
   const { offers, loading, error, searchFlights, clearResults } = useFlights();
 
@@ -28,6 +29,7 @@ export default function BrowseFlights() {
     event.preventDefault();
 
     setSearched(destination);
+    setOffersOpen(true);
     searchFlights({
       origin: origin.airport?.code ?? "",
       destination: destination.airport?.code ?? "",
@@ -209,23 +211,55 @@ export default function BrowseFlights() {
       <section aria-live="polite">
         {offers && searched.airport && (
           <>
-            <div className="bf-destination-image">
-              <h2>Explore destination</h2>
+            <div className="bf-destination">
+              <div className="bf-destination-top">
+                <CityImage
+                  destinationCountry={countryName(searched.airport.country)}
+                  countryCode={searched.airport.country}
+                  city={searched.airport.city}
+                />
 
-              <CityImage
-                destinationCountry={countryName(searched.airport.city)}
-              />
+                <button
+                  type="button"
+                  className="bf-offers-toggle"
+                  aria-expanded={offersOpen}
+                  aria-controls="offers-list"
+                  onClick={() => setOffersOpen((open) => !open)}
+                >
+                  <span className="bf-offers-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
+                    </svg>
+                  </span>
+
+                  <span className="bf-offers-text">
+                    <strong>Flights to {searched.airport.city}</strong>
+                    <small>
+                      {offers.length} {offers.length === 1 ? "offer" : "offers"}
+                    </small>
+                  </span>
+
+                  <span className="bf-offers-chevron" aria-hidden="true">
+                    ⌄
+                  </span>
+                </button>
+              </div>
+
+              <div
+                id="offers-list"
+                className="bf-offers-list"
+                hidden={!offersOpen}
+              >
+                {offers.length > 0 ? (
+                  <FlightResults offers={offers} />
+                ) : (
+                  <p>
+                    No flights match your filters. Try another date or more
+                    stops.
+                  </p>
+                )}
+              </div>
             </div>
-
-            <h2>Flights to {searched.airport.city}</h2>
-
-            {offers.length > 0 ? (
-              <FlightResults offers={offers} />
-            ) : (
-              <p>
-                No flights match your filters. Try another date or more stops.
-              </p>
-            )}
           </>
         )}
       </section>
