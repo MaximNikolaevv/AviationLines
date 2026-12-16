@@ -2,9 +2,8 @@ import { useState } from "react";
 import "./BrowseFlights.css";
 import type { AirportChoice, CabinClass } from "./BrowseFlights.ts";
 import useFlights from "./UseFlightHook.tsx";
-import CountryImage from "./CountryImage/CountryImage.tsx";
+import CityImage from "./CityImage/CityImage.tsx";
 import AirportInput from "./AirportInput.tsx";
-import AirportInfo from "./AirportInfo.tsx";
 import FlightResults from "./FlightResults.tsx";
 import countryName from "./countryName.ts";
 
@@ -17,11 +16,13 @@ export default function BrowseFlights() {
   // The destination of the last search, so typing does not change the results.
   const [searched, setSearched] = useState(NO_AIRPORT);
   const [departureDate, setDepartureDate] = useState("");
+  const [returnDate, setReturnDate] = useState("");
   const [cabinClass, setCabinClass] = useState<CabinClass>("economy");
   const [adults, setAdults] = useState(1);
   const [maxStops, setMaxStops] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [offersOpen, setOffersOpen] = useState(true);
 
   const { offers, loading, error, searchFlights, clearResults } = useFlights();
 
@@ -29,10 +30,12 @@ export default function BrowseFlights() {
     event.preventDefault();
 
     setSearched(destination);
+    setOffersOpen(true);
     searchFlights({
       origin: origin.airport?.code ?? "",
       destination: destination.airport?.code ?? "",
       departure_date: departureDate,
+      ...(returnDate !== "" && { return_date: returnDate }),
       adults,
       cabin_class: cabinClass,
       ...(maxStops !== "" && {
@@ -49,6 +52,7 @@ export default function BrowseFlights() {
     setDestination(NO_AIRPORT);
     clearResults();
     setDepartureDate("");
+    setReturnDate("");
     setCabinClass("economy");
     setAdults(1);
     setMaxStops("");
@@ -97,8 +101,27 @@ export default function BrowseFlights() {
                 type="date"
                 min={today}
                 value={departureDate}
-                onChange={(event) => setDepartureDate(event.target.value)}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setDepartureDate(next);
+                  // A return before the new departure would be invalid.
+                  if (returnDate && next && returnDate < next) {
+                    setReturnDate("");
+                  }
+                }}
                 required
+              />
+            </div>
+
+            <div className="bf-field">
+              <label htmlFor="return-date">Return date (optional)</label>
+              <input
+                id="return-date"
+                name="returnDate"
+                type="date"
+                min={departureDate || today}
+                value={returnDate}
+                onChange={(event) => setReturnDate(event.target.value)}
               />
             </div>
 
@@ -205,39 +228,60 @@ export default function BrowseFlights() {
         </div>
       </form>
 
-      {(origin.airport || destination.airport) && (
-        <div className="bf-airports">
-          {origin.airport && (
-            <AirportInfo title="From" airport={origin.airport} />
-          )}
-          {destination.airport && (
-            <AirportInfo title="To" airport={destination.airport} />
-          )}
-        </div>
-      )}
-
       {error && <p role="alert">{error}</p>}
 
       <section aria-live="polite">
         {offers && searched.airport && (
           <>
-            <div className="bf-destination-image">
-              <h2>Explore destination</h2>
+            <div className="bf-destination">
+              <div className="bf-destination-top">
+                <CityImage
+                  destinationCountry={countryName(searched.airport.country)}
+                  countryCode={searched.airport.country}
+                  city={searched.airport.city}
+                />
 
-              <CountryImage
-                destinationCountry={countryName(searched.airport.country)}
-              />
+                <button
+                  type="button"
+                  className="bf-offers-toggle"
+                  aria-expanded={offersOpen}
+                  aria-controls="offers-list"
+                  onClick={() => setOffersOpen((open) => !open)}
+                >
+                  <span className="bf-offers-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
+                    </svg>
+                  </span>
+
+                  <span className="bf-offers-text">
+                    <strong>Flights to {searched.airport.city}</strong>
+                    <small>
+                      {offers.length} {offers.length === 1 ? "offer" : "offers"}
+                    </small>
+                  </span>
+
+                  <span className="bf-offers-chevron" aria-hidden="true">
+                    ⌄
+                  </span>
+                </button>
+              </div>
+
+              <div
+                id="offers-list"
+                className="bf-offers-list"
+                hidden={!offersOpen}
+              >
+                {offers.length > 0 ? (
+                  <FlightResults offers={offers} />
+                ) : (
+                  <p>
+                    No flights match your filters. Try another date or more
+                    stops.
+                  </p>
+                )}
+              </div>
             </div>
-
-            <h2>Flights to {searched.airport.city}</h2>
-
-            {offers.length > 0 ? (
-              <FlightResults offers={offers} />
-            ) : (
-              <p>
-                No flights match your filters. Try another date or more stops.
-              </p>
-            )}
           </>
         )}
       </section>

@@ -4,6 +4,7 @@ export type FlightSearch = {
   origin: string;
   destination: string;
   departure_date: string;
+  return_date?: string;
   adults: number;
   cabin_class: CabinClass;
   max_stops?: number;
@@ -28,6 +29,20 @@ export type ProposedFlight = {
   destination: string;
 };
 
+// One direction of a trip (outbound or return).
+export type FlightLeg = {
+  carrier?: string;
+  duration_minutes?: number;
+  segments?: Array<{
+    departure_airport?: string;
+    arrival_airport?: string;
+    departure_time_local?: string;
+    arrival_time_local?: string;
+    marketing_carrier_code?: string;
+    flight_number?: string;
+  }>;
+};
+
 export type FlightOffer = {
   ignav_id?: string;
   id?: string;
@@ -36,17 +51,7 @@ export type FlightOffer = {
     currency?: string;
     status?: string;
   };
-  outbound?: {
-    carrier?: string;
-    duration_minutes?: number;
-    segments?: Array<{
-      departure_airport?: string;
-      arrival_airport?: string;
-      departure_time_local?: string;
-      arrival_time_local?: string;
-      marketing_carrier_code?: string;
-      flight_number?: string;
-    }>;
-  };
+  outbound?: FlightLeg;
+  inbound?: FlightLeg; // Only present in round-trip results.
   [key: string]: unknown;
 };

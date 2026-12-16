@@ -36,6 +36,14 @@ export default function useFlights() {
       return;
     }
 
+    if (
+      searchData.return_date &&
+      searchData.return_date < searchData.departure_date
+    ) {
+      setError("Return date cannot be before the departure date.");
+      return;
+    }
+
     try {
       setLoading(true);
 

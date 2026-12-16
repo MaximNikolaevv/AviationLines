@@ -24,7 +24,13 @@ const EMPTY: Result = {
   error: "",
 };
 
-export default function AirportInput({ id, label, placeholder, value, onChange,}: Props) {
+export default function AirportInput({
+  id,
+  label,
+  placeholder,
+  value,
+  onChange,
+}: Props) {
   const [result, setResult] = useState<Result>(EMPTY);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -80,8 +86,6 @@ export default function AirportInput({ id, label, placeholder, value, onChange,}
     onChange({ text: `${airport.city} (${airport.code})`, airport });
     setOpen(false);
   };
-
- 
 
   return (
     <div className="bf-field bf-autocomplete">
