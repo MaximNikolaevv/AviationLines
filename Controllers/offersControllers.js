@@ -155,6 +155,104 @@ OffersControllers.post("/proposedOffers", async (req, res) => {
   }
 });
 
+// An ignav_id is a 32-character lowercase hex string (see the Ignav docs).
+const IGNAV_ID_PATTERN = /^[a-f0-9]{32}$/;
+
+// Ignav returns URLs without a protocol (e.g. "aa.com/booking/..."). In an
+// href the browser would treat that as a relative path on our own site, so we
+// add https:// and accept only valid http(s) URLs. This also rejects values
+// such as "javascript:..." that must never end up in a link.
+function toSafeUrl(rawUrl) {
+  if (typeof rawUrl !== "string" || !rawUrl.trim()) return null;
+
+  const trimmed = rawUrl.trim();
+  const withProtocol = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+
+  try {
+    const url = new URL(withProtocol);
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+// Flattens booking_options[].links[] into one list and keeps only the fields
+// the frontend needs. `legs` tells which part of the trip a link covers
+// (a round-trip can require two separate purchases).
+function toBookingLinks(json) {
+  const options = Array.isArray(json?.booking_options) ? json.booking_options : [];
+
+  return options.flatMap((option) =>
+    (Array.isArray(option.links) ? option.links : [])
+      .map((link) => ({
+        providerName: link.provider_name ?? "Seller",
+        providerType: link.provider_type,
+        legs: Array.isArray(option.legs) ? option.legs : [],
+        price: link.price,
+        url: toSafeUrl(link.url),
+      }))
+      .filter((link) => link.url !== null),
+  );
+}
+
+OffersControllers.post("/bookingLinks", async (req, res) => {
+  const ignavId = req.body?.ignav_id;
+
+  if (typeof ignavId !== "string" || !IGNAV_ID_PATTERN.test(ignavId)) {
+    return res.status(400).json({ error: "Invalid offer id." });
+  }
+
+  if (!process.env.API_KEY) {
+    return res.status(500).json({ error: "Ignav API key is not configured." });
+  }
+
+  try {
+    const response = await fetch("https://ignav.com/api/fares/booking-links", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Api-Key": process.env.API_KEY,
+      },
+      
+      body: JSON.stringify({ ignav_id: ignavId, allow_third_party: true }),
+    });
+
+    if (response.status === 404) {
+      console.warn("Ignav booking links returned 404 for ignav_id:", ignavId);
+      return res
+        .status(404)
+        .json({ error: "No booking links are available for this offer." });
+    }
+
+    const json = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      console.error("Ignav booking links error:", response.status, json);
+      return res
+        .status(502)
+        .json({ error: "Could not load booking links. Please try again." });
+    }
+
+    const links = toBookingLinks(json);
+
+    if (links.length === 0) {
+      console.warn("No booking links found for ignav_id:", ignavId);
+      return res
+        .status(404)
+        .json({ error: "No booking links are available for this offer." });
+    }
+
+    return res.status(200).json({ links });
+  } catch (error) {
+    console.error("Booking links controller error:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 OffersControllers.get("/country/:country", async (req, res) => {
   try {
     const country = req.params.country;

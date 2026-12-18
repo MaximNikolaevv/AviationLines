@@ -1,4 +1,6 @@
-import type { FlightLeg, FlightOffer } from "./BrowseFlights.ts";
+import { useState } from "react";
+import type { BookingLink, FlightLeg, FlightOffer } from "./BrowseFlights.ts";
+import useBookingLinks from "./UseBookingLinksHook.tsx";
 
 const MAX_OFFERS = 6;
 
@@ -57,6 +59,142 @@ function Leg({ leg, label }: { leg?: FlightLeg; label?: string }) {
   );
 }
 
+// A round-trip can be sold as two separate purchases. Then each link covers
+// one direction only, and the user must know which one.
+const legLabel = (legs: string[]) => {
+  if (legs.length !== 1) return "";
+  return legs[0] === "outbound" ? "Outbound only" : "Return only";
+};
+
+const linkAmount = (link: BookingLink) =>
+  Number(link.price?.amount ?? Infinity);
+
+// Short text under the provider name.
+function linkNote(link: BookingLink, roundTrip: boolean) {
+  const leg = roundTrip ? legLabel(link.legs) : "";
+  if (leg) return leg;
+  return link.providerType === "airline" ? "Airline" : "Flight provider";
+}
+
+// Rows that fit in the list before it starts to scroll (see max-height in CSS).
+const VISIBLE_ROWS = 4;
+
+function BookingOffers({
+  ignavId,
+  roundTrip,
+}: {
+  ignavId?: string;
+  roundTrip: boolean;
+}) {
+  const { links, loading, error, loadLinks } = useBookingLinks();
+
+  const [atEnd, setAtEnd] = useState(false);
+
+  if (!ignavId) return null;
+
+  if (!links) {
+    return (
+      <div className="bf-booking bf-booking-collapsed">
+        <button
+          type="button"
+          className="bf-booking-open"
+          onClick={() => void loadLinks(ignavId)}
+          disabled={loading}
+        >
+          {loading ? "Loading offers..." : "View booking options"}
+        </button>
+        {error && (
+          <p className="bf-booking-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  // Cheapest first. Links without a price go to the end.
+  const [best, ...others] = [...links].sort(
+    (a, b) => linkAmount(a) - linkAmount(b),
+  );
+
+  return (
+    <section className="bf-booking" aria-label="Flight offers">
+      <header className="bf-booking-head">
+        <h3>Flight offers</h3>
+        <span className="bf-booking-count">
+          {links.length} provider{links.length > 1 ? "s" : ""}
+        </span>
+      </header>
+
+      <div className="bf-booking-best">
+        <div>
+          <p className="bf-booking-label">Best price</p>
+          <p className="bf-booking-best-price">{formatPrice(best.price)}</p>
+          <p className="bf-booking-note">
+            {best.providerName}
+            {roundTrip && legLabel(best.legs) && ` · ${legLabel(best.legs)}`}
+          </p>
+        </div>
+        <a
+          className="bf-booking-deal"
+          href={best.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`View deal on ${best.providerName}`}
+        >
+          View deal <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      {others.length > 0 && (
+        <>
+          <p className="bf-booking-label">Other available offers</p>
+          <div className="bf-booking-scroll">
+            <ul
+              className="bf-booking-list"
+              onScroll={(event) => {
+                const list = event.currentTarget;
+                setAtEnd(
+                  list.scrollTop + list.clientHeight >= list.scrollHeight - 4,
+                );
+              }}
+            >
+              {others.map((link) => (
+                <li className="bf-booking-row" key={link.url}>
+                  <div className="bf-booking-name">
+                    <strong>{link.providerName}</strong>
+                    <span>{linkNote(link, roundTrip)}</span>
+                  </div>
+                  <span className="bf-booking-price">
+                    {formatPrice(link.price)}
+                  </span>
+                  <a
+                    className="bf-booking-view"
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View offer from ${link.providerName}`}
+                  >
+                    View <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {others.length > VISIBLE_ROWS && (
+              <span
+                className={`bf-booking-more${atEnd ? " is-hidden" : ""}`}
+                aria-hidden="true"
+              >
+                ↓
+              </span>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function FlightResults({ offers }: { offers: FlightOffer[] }) {
   const cheapest = [...offers]
     .sort((a, b) => amountOf(a) - amountOf(b))
@@ -67,10 +205,7 @@ export default function FlightResults({ offers }: { offers: FlightOffer[] }) {
       {cheapest.map((offer, index) => (
         <article className="bf-card" key={offer.ignav_id ?? index}>
           <div className="bf-card-info">
-            <Leg
-              leg={offer.outbound}
-              label={offer.inbound ? "Outbound" : undefined}
-            />
+            <Leg leg={offer.outbound} label={offer.inbound ? "Outbound" : undefined} />
             {offer.inbound && <Leg leg={offer.inbound} label="Return" />}
           </div>
 
@@ -80,6 +215,8 @@ export default function FlightResults({ offers }: { offers: FlightOffer[] }) {
               <p className="bf-price-note">Price not verified</p>
             )}
           </div>
+
+          <BookingOffers ignavId={offer.ignav_id} roundTrip={!!offer.inbound} />
         </article>
       ))}
     </div>

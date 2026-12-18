@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "react" 
 import "./BrowseFlights.css";
 import type { AirportChoice, CabinClass } from "./BrowseFlights.ts";
 import useFlights from "./UseFlightHook.tsx";
