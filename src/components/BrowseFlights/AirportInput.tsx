@@ -34,7 +34,7 @@ export default function AirportInput({
   const [result, setResult] = useState<Result>(EMPTY);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-
+  
   // Search only while typing, not after an airport has been picked.
   const query = value.airport ? "" : value.text.trim();
 
