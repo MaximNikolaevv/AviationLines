@@ -43,6 +43,19 @@ export type FlightLeg = {
   }>;
 };
 
+
+export type BookingLink = {
+  providerName: string;
+  providerType?: string;
+  legs: string[];
+  price?: {
+    amount?: number | string;
+    currency?: string;
+    status?: string;
+  };
+  url: string; 
+};
+
 export type FlightOffer = {
   ignav_id?: string;
   id?: string;
