@@ -38,8 +38,8 @@ export default function Navigation() {
             <Link to="/BrowseFlights" className="btn-Flights">
               Browse Flights
             </Link>
-            <Link to="/BrowseWeather" className="btn-Weather">
-              Browse Weather
+            <Link to="/PriceOfferPrediction" className="btn-PriceOfferPrediction">
+              Price Offer Prediction
             </Link>
           </>
         ) : (
