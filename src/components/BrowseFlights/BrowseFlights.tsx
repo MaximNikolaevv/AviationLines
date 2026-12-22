@@ -2,7 +2,7 @@ import { useState } from "react"
 import "./BrowseFlights.css";
 import type { AirportChoice, CabinClass } from "./BrowseFlights.ts";
 import useFlights from "./UseFlightHook.tsx";
-import CityImage from "./CityImage/CityImage.tsx";
+import CityImage from "../../../CityImage/CityImage.tsx";
 import AirportInput from "./AirportInput.tsx";
 import FlightResults from "./FlightResults.tsx";
 import countryName from "./countryName.ts";
